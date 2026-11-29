@@ -1,93 +1,23 @@
 [
  {
-  "file": "assets/photos/aclu.png",
-  "commons_file": "Robert F. Kennedy Department of Justice Building.jpg",
-  "author": "APK",
-  "license": "CC BY 4.0",
-  "source_url": "https://commons.wikimedia.org/wiki/File:Robert_F._Kennedy_Department_of_Justice_Building.jpg"
- },
- {
-  "file": "assets/photos/afghan.png",
-  "commons_file": "Afghan school building.jpg",
-  "author": "ISAF Headquarters Public Affairs Office from Kabul, Afghanistan",
-  "license": "CC BY 2.0",
-  "source_url": "https://commons.wikimedia.org/wiki/File:Afghan_school_building.jpg"
- },
- {
-  "file": "assets/photos/albania.png",
-  "commons_file": "Flamingo Revolution Tirana Protest nr14 June 13 2026 11.jpg",
-  "author": "Albinfo",
-  "license": "CC BY 4.0",
-  "source_url": "https://commons.wikimedia.org/wiki/File:Flamingo_Revolution_Tirana_Protest_nr14_June_13_2026_11.jpg"
- },
- {
   "file": "assets/photos/gaza.png",
-  "commons_file": "\u0645\u0633\u062a\u0634\u0641\u0649 \u0627\u0644\u0634\u0641\u0627\u0621 \u0641\u064a \u063a\u0632\u0629 \u0628\u0639\u062f \u0627\u0644\u0642\u0635\u0641\u060c 2025\u060c J.B20241221 7938.MP4.22 27 32 15.Still001.jpg",
+  "commons_file": "مستشفى الشفاء في غزة بعد القصف، 2025، J.B20241221 7938.MP4.22 27 32 15.Still001.jpg",
   "author": "Jaber Jehad Badwan",
   "license": "CC BY-SA 4.0",
   "source_url": "https://commons.wikimedia.org/wiki/File:%D9%85%D8%B3%D8%AA%D8%B4%D9%81%D9%89_%D8%A7%D9%84%D8%B4%D9%81%D8%A7%D8%A1_%D9%81%D9%8A_%D8%BA%D8%B2%D8%A9_%D8%A8%D8%B9%D8%AF_%D8%A7%D9%84%D9%82%D8%B5%D9%81%D8%8C_2025%D8%8C_J.B20241221_7938.MP4.22_27_32_15.Still001.jpg"
  },
  {
-  "file": "assets/photos/itlos.png",
-  "commons_file": "Hamburg.IntSeegerichtshof.Elbseite.wmt.jpg",
-  "author": "Wmeinhart",
-  "license": "CC BY-SA 3.0",
-  "source_url": "https://commons.wikimedia.org/wiki/File:Hamburg.IntSeegerichtshof.Elbseite.wmt.jpg"
+  "file": "assets/photos/kyiv-power.png",
+  "commons_file": "CHP Station (TEC-5) in Kiev burning after missile strike on 9.03.2023 (54201619864).jpg",
+  "author": "Estemelmo Nólemë",
+  "license": "CC BY 2.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:CHP_Station_(TEC-5)_in_Kiev_burning_after_missile_strike_on_9.03.2023_(54201619864).jpg"
  },
  {
-  "file": "assets/photos/japan.png",
-  "commons_file": "Children at kindergarten festivities.jpg",
-  "author": "Marie-Sophie Mejan",
-  "license": "CC BY 4.0",
-  "source_url": "https://commons.wikimedia.org/wiki/File:Children_at_kindergarten_festivities.jpg"
- },
- {
-  "file": "assets/photos/missile.png",
-  "commons_file": "Patriot missile is launched.jpg",
-  "author": "Tech. Sgt. James D. Mossman, U.S. Air Force",
+  "file": "assets/photos/taipei-voters.png",
+  "commons_file": "2014年台灣選民排隊等候投票.jpg",
+  "author": "許波 (Voice of America)",
   "license": "Public domain",
-  "source_url": "https://commons.wikimedia.org/wiki/File:Patriot_missile_is_launched.jpg"
- },
- {
-  "file": "assets/photos/myanmar.png",
-  "commons_file": "Mon State Kyomaro Township bombed 2024-03-28 (cropped).jpg",
-  "author": "MPATV",
-  "license": "CC BY 3.0",
-  "source_url": "https://commons.wikimedia.org/wiki/File:Mon_State_Kyomaro_Township_bombed_2024-03-28_(cropped).jpg"
- },
- {
-  "file": "assets/photos/ship.png",
-  "commons_file": "MAERSK MC KINNEY M\u00d6LLER & MARSEILLE MAERSK (48694054418).jpg",
-  "author": "kees torn",
-  "license": "CC BY-SA 2.0",
-  "source_url": "https://commons.wikimedia.org/wiki/File:MAERSK_MC_KINNEY_M%C3%96LLER_%26_MARSEILLE_MAERSK_(48694054418).jpg"
- },
- {
-  "file": "assets/photos/taiwan.png",
-  "commons_file": "\u4e2d\u83ef\u6c11\u570b\u7acb\u6cd5\u9662 (\u8b70\u5834\u5185) Legislative Yuan of the Republic of China (chamber, interior).jpg",
-  "author": "Jiang",
-  "license": "CC BY-SA 3.0",
-  "source_url": "https://commons.wikimedia.org/wiki/File:%E4%B8%AD%E8%8F%AF%E6%B0%91%E5%9C%8B%E7%AB%8B%E6%B3%95%E9%99%A2_(%E8%AD%B0%E5%A0%B4%E5%86%85)_Legislative_Yuan_of_the_Republic_of_China_(chamber,_interior).jpg"
- },
- {
-  "file": "assets/photos/uk.png",
-  "commons_file": "Caxton House - geograph.org.uk - 2494241.jpg",
-  "author": "N Chadwick",
-  "license": "CC BY-SA 2.0",
-  "source_url": "https://commons.wikimedia.org/wiki/File:Caxton_House_-_geograph.org.uk_-_2494241.jpg"
- },
- {
-  "file": "assets/photos/ukraine.png",
-  "commons_file": "Zmiiv thermal power plant (2007).jpg",
-  "author": "Maksim Sidorov",
-  "license": "CC BY 3.0",
-  "source_url": "https://commons.wikimedia.org/wiki/File:Zmiiv_thermal_power_plant_(2007).jpg"
- },
- {
-  "file": "assets/photos/victoria.png",
-  "commons_file": "Parliament House Melbourne 2010.jpg",
-  "author": "Elekhh",
-  "license": "CC BY-SA 3.0",
-  "source_url": "https://commons.wikimedia.org/wiki/File:Parliament_House_Melbourne_2010.jpg"
+  "source_url": "https://commons.wikimedia.org/wiki/File:2014年台灣選民排隊等候投票.jpg"
  }
 ]

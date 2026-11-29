@@ -347,46 +347,52 @@ for (const u of page.utc) {
 }
 hline(20, 148, W - 40, 2);
 
-// lead cards
-const LW = 316, GAPL = 18;
+// lead cards: one big photo each, captioned, then the story
+const LW = 316, GAPL = 18, LH = 200;
 page.leads.forEach((c: any, i: number) => {
   const x = 20 + i * (LW + GAPL), y = 156;
-  drawPhoto(c.photo, x, y, LW, 120);
-  hline(x, y + 120, LW, 0.8);
-  text(c.kicker, x, y + 136, { font: 'sans', size: 8.6, tracking: 1.1, color: RED });
+  drawPhoto(c.photo, x, y, LW, LH);
+  hline(x, y + LH, LW, 0.8);
+  const capW = measure(c.caption, 'sans', 14);
+  if (capW > LW) { bad++; console.error('CAPTION TOO LONG', capW, JSON.stringify(c.caption)); }
+  text(c.caption, x, y + 217, { font: 'sans', size: 14, color: INK });
+  text(c.kicker, x, y + 232, { font: 'sans', size: 8.6, tracking: 1.1, color: RED });
   const hl = wrap(c.headline, LW, 'serifbold', 22);
-  if (hl.length > 2) console.error('LEAD HEADLINE TOO LONG', JSON.stringify(c.headline), hl.length);
-  hl.slice(0, 2).forEach((ln: string, k: number) => text(ln, x, y + 158 + k * 23, { font: 'serifbold', size: 22 }));
-  para(c.standfirst, x, y + 196, LW, 10.4, { size: 9.7, color: MUTED });
-  hline(x, y + 216, LW, 0.6);
-  text('WHY IT MATTERS', x, y + 225, { font: 'sans', size: 8.2, tracking: 0.6, color: RED });
-  para(c.why, x, y + 235, LW, 10, { size: 8.4, color: INK });
+  if (hl.length > 2) { bad++; console.error('LEAD HEADLINE TOO LONG', JSON.stringify(c.headline), hl.length); }
+  hl.slice(0, 2).forEach((ln: string, k: number) => text(ln, x, y + 254 + k * 23, { font: 'serifbold', size: 22 }));
+  const sf = para(c.standfirst, x, y + 296, LW, 10.4, { size: 9.7, color: MUTED });
+  if (sf > 2) { bad++; console.error('LEAD STANDFIRST TOO LONG', JSON.stringify(c.headline), sf); }
+  hline(x, y + 318, LW, 0.6);
+  text('WHY IT MATTERS', x, y + 327, { font: 'sans', size: 8.2, tracking: 0.6, color: RED });
+  const why = para(c.why, x, y + 337, LW, 10, { size: 8.4, color: INK });
+  if (why > 2) { bad++; console.error('LEAD WHY TOO LONG', JSON.stringify(c.headline), why); }
 });
-hline(20, 404, W - 40, 2);
+hline(20, 508, W - 40, 2);
 
-// card grid 4 x 3, last two cells = numbers box
-const CW = 234, CH = 100, GAPC = (W - 40 - CW * 4) / 3;
+// card grid 4 x 3, last two cells = numbers box; text only, three big photos carry the page
+const CW = 234, CH = 62, GAPC = (W - 40 - CW * 4) / 3;
 page.cards.forEach((c: any, i: number) => {
   const col = i % 4, row = Math.floor(i / 4);
-  const x = 20 + col * (CW + GAPC), y = 412 + row * (CH + 8);
-  drawPhoto(c.photo, x, y, CW, 54);
-  text(c.label, x, y + 65, { font: 'sans', size: 7.4, tracking: 0.8, color: RED });
-  const hl = wrap(c.headline, CW, 'serifbold', 12);
-  if (hl.length > 2) console.error('CARD HEADLINE TOO LONG', JSON.stringify(c.headline), hl.length);
-  hl.slice(0, 2).forEach((ln: string, k: number) => text(ln, x, y + 76 + k * 11.5, { font: 'serifbold', size: 12 }));
-  text(c.source, x, y + 97, { font: 'sans', size: 6.9, color: MUTED });
+  const x = 20 + col * (CW + GAPC), y = 518 + row * (CH + 8);
+  hline(x, y, CW, 0.6);
+  text(c.label, x, y + 14, { font: 'sans', size: 8.2, tracking: 0.8, color: RED });
+  const hl = wrap(c.headline, CW, 'serifbold', 13);
+  if (hl.length > 2) { bad++; console.error('CARD HEADLINE TOO LONG', JSON.stringify(c.headline), hl.length); }
+  hl.slice(0, 2).forEach((ln: string, k: number) => text(ln, x, y + 31 + k * 14, { font: 'serifbold', size: 13 }));
+  text(c.source, x, y + 58, { font: 'sans', size: 8, color: MUTED });
 });
 
 // numbers box in row 3, cols 2-3
 {
-  const x = 20 + 2 * (CW + GAPC), y = 412 + 2 * (CH + 8);
+  const x = 20 + 2 * (CW + GAPC), y = 518 + 2 * (CH + 8);
   const w = CW * 2 + GAPC;
-  rect(x - 6, y - 4, w + 6, CH + 4, TINT);
-  text('THE DAY IN NUMBERS', x, y + 8, { font: 'sans', size: 8, tracking: 1.2, color: RED });
+  rect(x - 6, y - 6, w + 6, CH + 6, TINT);
+  text('THE DAY IN NUMBERS', x, y + 9, { font: 'sans', size: 8, tracking: 1.2, color: RED });
   page.numbers.forEach((n: any, i: number) => {
     const nx = x + i * ((w - 4) / 4);
-    text(n.n, nx, y + 40, { font: 'serifbold', size: 21 });
-    para(n.m, nx, y + 52, (w - 4) / 4 - 8, 9.6, { size: 8.2, color: MUTED });
+    text(n.n, nx, y + 35, { font: 'serifbold', size: 21 });
+    const m = para(n.m, nx, y + 48, (w - 4) / 4 - 8, 10, { size: 9, color: MUTED });
+    if (m > 2) { bad++; console.error('NUMBER CAPTION TOO LONG', JSON.stringify(n.m), m); }
   });
 }
 

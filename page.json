@@ -30,6 +30,7 @@
   {
    "num": 1,
    "photo": "gaza.png",
+   "caption": "Ruins of Al-Shifa hospital in Gaza City",
    "kicker": "MIDDLE EAST · AID",
    "headline": "Strike kills two MSF guards at a Gaza clinic",
    "standfirst": "Israel says the men were Hamas fighters. The aid group says they were its staff, and calls the killing unlawful.",
@@ -37,7 +38,8 @@
   },
   {
    "num": 2,
-   "photo": "ukraine.png",
+   "photo": "kyiv-power.png",
+   "caption": "A Kyiv power station burns after a missile strike",
    "kicker": "E. EUROPE · ENERGY WAR",
    "headline": "Russia and Ukraine hit power sites; at least 10 die",
    "standfirst": "Overnight drone and missile strikes cut power and water in several regions on both sides of the border.",
@@ -45,7 +47,8 @@
   },
   {
    "num": 3,
-   "photo": "taiwan.png",
+   "photo": "taipei-voters.png",
+   "caption": "Voters queue at a Taipei polling station, 2014",
    "kicker": "EAST ASIA · ELECTIONS",
    "headline": "Taiwan's DPP gains councils but loses Taipei",
    "standfirst": "The ruling party took 9 of 22 local governments, up from 5. The KMT took 12, and held the capital.",
@@ -55,70 +58,60 @@
  "cards": [
   {
    "num": 4,
-   "photo": "uk.png",
    "label": "EUROPE · CYBER",
    "headline": "Britain confirms attack behind benefits outage",
    "source": "BBC"
   },
   {
    "num": 5,
-   "photo": "albania.png",
    "label": "EUROPE · PROTEST",
    "headline": "Tirana clashes injure 35 on independence day",
    "source": "AFP · Al Jazeera"
   },
   {
    "num": 6,
-   "photo": "missile.png",
    "label": "MIDDLE EAST · CONFLICT",
    "headline": "Saudi Arabia downs a missile aimed at Riyadh",
    "source": "The Hindu"
   },
   {
    "num": 7,
-   "photo": "ship.png",
    "label": "AFRICA · SHIPPING",
    "headline": "Somali pirates seize a UAE-owned ship off Yemen",
    "source": "AFP · Arab News"
   },
   {
    "num": 8,
-   "photo": "afghan.png",
    "label": "S. ASIA · DISASTER",
    "headline": "Afghanistan depot blast kills 10 students",
    "source": "BBC"
   },
   {
    "num": 9,
-   "photo": "myanmar.png",
    "label": "SE ASIA · CONFLICT",
    "headline": "Air strike on a wedding venue kills at least 21",
    "source": "BBC Burmese"
   },
   {
    "num": 10,
-   "photo": "japan.png",
    "label": "EAST ASIA · SOCIETY",
    "headline": "Japan's births rise for the first time in 11 years",
    "source": "Jiji Press"
   },
   {
    "num": 11,
-   "photo": "victoria.png",
    "label": "OCEANIA · ELECTION",
    "headline": "Victoria swings to the Coalition; Wilson to lead",
    "source": "ABC News"
   },
   {
    "num": 12,
-   "photo": "aclu.png",
    "label": "N. AMERICA · COURTS",
    "headline": "ACLU sues to block subpoenas on ICE critics",
    "source": "Al Jazeera"
   },
   {
    "num": 13,
-   "photo": "itlos.png",
    "label": "LATIN AMERICA · COURT",
    "headline": "Law of the sea court rejects Argentina bid",
    "source": "Buenos Aires Times"
