@@ -428,9 +428,9 @@ const creditR = bandRect('credits', 20, 1000, W - 40, 14);
   const y0 = alsoR.y;
   hline(alsoR.x, y0, alsoR.w, 2);
   text(page.alsoTitle, alsoR.x, y0 + 12, { font: 'bold', size: 10, tracking: 1, color: INK, maxW: alsoR.w });
-  const colW = (alsoR.w - 40) / 3;
+  const colW = (alsoR.w - 60) / 4;
   page.also.forEach((a: any, i: number) => {
-    const col = i % 3, row = Math.floor(i / 3);
+    const col = i % 4, row = Math.floor(i / 4);
     const x = alsoR.x + col * (colW + 20), y = y0 + 30 + row * 11;
     const num = String(a.num).padStart(2, '0');
     text(num, x, y, { font: 'bold', size: 8, color: RED });

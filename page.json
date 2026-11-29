@@ -1,6 +1,6 @@
 {
  "kicker": "THE DAY'S NEWS, WORLDWIDE",
- "edition": "10 REGIONS · 29 STORIES",
+ "edition": "10 REGIONS · 35 STORIES",
  "date": "SATURDAY 28 NOVEMBER 2026",
  "leadlines": [
   "Gaza clinic strike kills two MSF guards",
@@ -10,7 +10,7 @@
  "regions": [
   {
    "name": "EUROPE",
-   "count": 3
+   "count": 4
   },
   {
    "name": "E. EUROPE",
@@ -18,11 +18,11 @@
   },
   {
    "name": "MIDDLE EAST",
-   "count": 3
+   "count": 4
   },
   {
    "name": "AFRICA",
-   "count": 5
+   "count": 8
   },
   {
    "name": "S. ASIA",
@@ -34,7 +34,7 @@
   },
   {
    "name": "SE ASIA",
-   "count": 2
+   "count": 3
   },
   {
    "name": "OCEANIA",
@@ -158,51 +158,51 @@
    "confidence": "CONFIRMED"
   }
  ],
- "alsoTitle": "ALSO ON SATURDAY 28 NOVEMBER: 18 MORE STORIES, BY REGION",
+ "alsoTitle": "ALSO ON SATURDAY 28 NOVEMBER: 24 MORE STORIES, BY REGION",
  "also": [
   {
    "num": 12,
-   "text": "Tirana clashes injure 35 on independence day",
+   "text": "Tirana clashes injure 35",
    "source": "AFP"
   },
   {
    "num": 13,
-   "text": "1000 migrants reach Crete and Gavdos",
+   "text": "1,000 migrants reach Crete",
    "source": "AL JAZEERA"
   },
   {
    "num": 14,
-   "text": "Iran warns Iraq against US 'instrument'",
+   "text": "Iran warns Iraq on US role",
    "source": "BABEL"
   },
   {
    "num": 15,
-   "text": "India court orders food warning labels",
+   "text": "India orders food labels",
    "source": "AL JAZEERA"
   },
   {
    "num": 16,
-   "text": "Japan births rise after 11-year fall",
+   "text": "Japan births rise after 11 yrs",
    "source": "APS"
   },
   {
    "num": 17,
-   "text": "Sarawak's GPS wins 29 seats unopposed",
+   "text": "Sarawak GPS wins 29 seats",
    "source": "SUDAN TIMES"
   },
   {
    "num": 18,
-   "text": "El Nino floods hit Peru and Ecuador",
+   "text": "El Nino floods hit Peru",
    "source": "LIVELAW"
   },
   {
    "num": 19,
-   "text": "Zelensky sanctions 148 over drones",
+   "text": "Zelensky sanctions 148",
    "source": "JIJI PRESS"
   },
   {
    "num": 20,
-   "text": "Sudan's Burhan accuses four neighbours",
+   "text": "Sudan accuses four neighbours",
    "source": "MND"
   },
   {
@@ -212,48 +212,78 @@
   },
   {
    "num": 22,
-   "text": "PNG defers 2027 budget to 1 December",
+   "text": "PNG defers 2027 budget",
    "source": "PMNEC"
   },
   {
    "num": 23,
-   "text": "Alberta walks back abortion 'review'",
+   "text": "Alberta walks back review",
    "source": "CBC"
   },
   {
    "num": 24,
-   "text": "Alberta backtracks on abortion review",
+   "text": "Alberta walks back review",
    "source": "AL JAZEERA"
   },
   {
    "num": 25,
-   "text": "DR Congo: Lubanga opens a new offensive in the east",
+   "text": "DR Congo: Lubanga offensive",
    "source": "LE MONDE"
   },
   {
    "num": 26,
-   "text": "DR Congo Ebola toll may be far above reported",
+   "text": "DR Congo Ebola toll higher",
    "source": "DW"
   },
   {
    "num": 27,
-   "text": "Ukraine: Libya ship strike uncoordinated",
+   "text": "Ukraine: Libya strike uncoordinated",
    "source": "REUTERS"
   },
   {
    "num": 28,
-   "text": "Macy's parade marches after storm delay",
+   "text": "Macy's parade after storm",
    "source": "CBS"
   },
   {
    "num": 29,
-   "text": "US Black Friday online spend hits $13.1bn",
+   "text": "Black Friday online $13.1bn",
    "source": "ADOBE"
+  },
+  {
+   "num": 30,
+   "text": "ASEAN code talks run to 2027",
+   "source": "MENA FN"
+  },
+  {
+   "num": 31,
+   "text": "Jamaica reach first World Cup",
+   "source": "REUTERS"
+  },
+  {
+   "num": 32,
+   "text": "UN warns famine risk rising",
+   "source": "TV5"
+  },
+  {
+   "num": 33,
+   "text": "UK PM vows anti-Muslim fight",
+   "source": "YENI SAFAK"
+  },
+  {
+   "num": 34,
+   "text": "14 die in Spain boat sinking",
+   "source": "XINHUA"
+  },
+  {
+   "num": 35,
+   "text": "Mecca alliance aims at peace",
+   "source": "YENI SAFAK"
   }
  ],
  "numbers": [
   {
-   "n": "29",
+   "n": "35",
    "m": "stories here, across ten regions"
   },
   {
