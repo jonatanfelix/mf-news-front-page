@@ -1,6 +1,6 @@
 {
  "kicker": "THE DAY'S NEWS, WORLDWIDE",
- "edition": "10 REGIONS · 24 STORIES",
+ "edition": "10 REGIONS · 29 STORIES",
  "date": "SATURDAY 28 NOVEMBER 2026",
  "leadlines": [
   "Gaza clinic strike kills two MSF guards",
@@ -8,23 +8,68 @@
   "Somali pirates seize a UAE-owned ship"
  ],
  "regions": [
-  { "name": "EUROPE", "count": 3 },
-  { "name": "E. EUROPE", "count": 2 },
-  { "name": "MIDDLE EAST", "count": 3 },
-  { "name": "AFRICA", "count": 3 },
-  { "name": "S. ASIA", "count": 2 },
-  { "name": "EAST ASIA", "count": 3 },
-  { "name": "SE ASIA", "count": 2 },
-  { "name": "OCEANIA", "count": 2 },
-  { "name": "N. AMERICA", "count": 2 },
-  { "name": "LATIN AMERICA", "count": 2 }
+  {
+   "name": "EUROPE",
+   "count": 3
+  },
+  {
+   "name": "E. EUROPE",
+   "count": 3
+  },
+  {
+   "name": "MIDDLE EAST",
+   "count": 3
+  },
+  {
+   "name": "AFRICA",
+   "count": 5
+  },
+  {
+   "name": "S. ASIA",
+   "count": 2
+  },
+  {
+   "name": "EAST ASIA",
+   "count": 3
+  },
+  {
+   "name": "SE ASIA",
+   "count": 2
+  },
+  {
+   "name": "OCEANIA",
+   "count": 2
+  },
+  {
+   "name": "N. AMERICA",
+   "count": 3
+  },
+  {
+   "name": "LATIN AMERICA",
+   "count": 3
+  }
  ],
  "utc": [
-  { "t": "05:51", "e": "Japan births data" },
-  { "t": "08:22", "e": "Peru, Ecuador floods" },
-  { "t": "14:50", "e": "Tirana clashes" },
-  { "t": "16:53", "e": "Myanmar wedding strike" },
-  { "t": "17:30", "e": "Yemen ship hijack" }
+  {
+   "t": "05:51",
+   "e": "Japan births data"
+  },
+  {
+   "t": "08:22",
+   "e": "Peru, Ecuador floods"
+  },
+  {
+   "t": "14:50",
+   "e": "Tirana clashes"
+  },
+  {
+   "t": "16:53",
+   "e": "Myanmar wedding strike"
+  },
+  {
+   "t": "17:30",
+   "e": "Yemen ship hijack"
+  }
  ],
  "leads": [
   {
@@ -113,27 +158,116 @@
    "confidence": "CONFIRMED"
   }
  ],
- "alsoTitle": "ALSO ON SATURDAY 28 NOVEMBER: 13 MORE STORIES, BY REGION",
+ "alsoTitle": "ALSO ON SATURDAY 28 NOVEMBER: 18 MORE STORIES, BY REGION",
  "also": [
-  { "num": 12, "text": "Tirana clashes injure 35 on independence day", "source": "AFP" },
-  { "num": 13, "text": "1,000 migrants reach Crete and Gavdos", "source": "AL JAZEERA" },
-  { "num": 14, "text": "Zelensky sanctions 148 drone makers", "source": "BABEL" },
-  { "num": 15, "text": "Iran warns Iraq against US 'instrument'", "source": "AL JAZEERA" },
-  { "num": 16, "text": "Algeria reports 34.5% election turnout", "source": "APS" },
-  { "num": 17, "text": "Sudan's Burhan accuses four neighbours", "source": "SUDAN TIMES" },
-  { "num": 18, "text": "India court orders food warning labels", "source": "LIVELAW" },
-  { "num": 19, "text": "Japan's births rise for the first time in 11 years", "source": "JIJI PRESS" },
-  { "num": 20, "text": "Taiwan tracks 33 PLA aircraft", "source": "MND" },
-  { "num": 21, "text": "Sarawak's GPS wins 29 seats unopposed", "source": "BERNAMA" },
-  { "num": 22, "text": "PNG defers 2027 budget to 1 December", "source": "PMNEC" },
-  { "num": 23, "text": "Alberta walks back abortion review claim", "source": "CBC" },
-  { "num": 24, "text": "El Nino floods hit Peru and Ecuador", "source": "AL JAZEERA" }
+  {
+   "num": 12,
+   "text": "Tirana clashes injure 35 on independence day",
+   "source": "AFP"
+  },
+  {
+   "num": 13,
+   "text": "1000 migrants reach Crete and Gavdos",
+   "source": "AL JAZEERA"
+  },
+  {
+   "num": 14,
+   "text": "Iran warns Iraq against US 'instrument'",
+   "source": "BABEL"
+  },
+  {
+   "num": 15,
+   "text": "India court orders food warning labels",
+   "source": "AL JAZEERA"
+  },
+  {
+   "num": 16,
+   "text": "Japan births rise after 11-year fall",
+   "source": "APS"
+  },
+  {
+   "num": 17,
+   "text": "Sarawak's GPS wins 29 seats unopposed",
+   "source": "SUDAN TIMES"
+  },
+  {
+   "num": 18,
+   "text": "El Nino floods hit Peru and Ecuador",
+   "source": "LIVELAW"
+  },
+  {
+   "num": 19,
+   "text": "Zelensky sanctions 148 over drones",
+   "source": "JIJI PRESS"
+  },
+  {
+   "num": 20,
+   "text": "Sudan's Burhan accuses four neighbours",
+   "source": "MND"
+  },
+  {
+   "num": 21,
+   "text": "Taiwan tracks 33 PLA aircraft",
+   "source": "BERNAMA"
+  },
+  {
+   "num": 22,
+   "text": "PNG defers 2027 budget to 1 December",
+   "source": "PMNEC"
+  },
+  {
+   "num": 23,
+   "text": "Alberta walks back abortion 'review'",
+   "source": "CBC"
+  },
+  {
+   "num": 24,
+   "text": "Alberta backtracks on abortion review",
+   "source": "AL JAZEERA"
+  },
+  {
+   "num": 25,
+   "text": "DR Congo: Lubanga opens a new offensive in the east",
+   "source": "LE MONDE"
+  },
+  {
+   "num": 26,
+   "text": "DR Congo Ebola toll may be far above reported",
+   "source": "DW"
+  },
+  {
+   "num": 27,
+   "text": "Ukraine: Libya ship strike uncoordinated",
+   "source": "REUTERS"
+  },
+  {
+   "num": 28,
+   "text": "Macy's parade marches after storm delay",
+   "source": "CBS"
+  },
+  {
+   "num": 29,
+   "text": "US Black Friday online spend hits $13.1bn",
+   "source": "ADOBE"
+  }
  ],
  "numbers": [
-  { "n": "24", "m": "stories here, across ten regions" },
-  { "n": "21", "m": "dead at a Shan State wedding" },
-  { "n": "35", "m": "hurt in Tirana, press included" },
-  { "n": "18–3", "m": "vote against Argentina's bid" }
+  {
+   "n": "29",
+   "m": "stories here, across ten regions"
+  },
+  {
+   "n": "21",
+   "m": "dead at a Shan State wedding"
+  },
+  {
+   "n": "35",
+   "m": "hurt in Tirana, press included"
+  },
+  {
+   "n": "18–3",
+   "m": "vote against Argentina's bid"
+  }
  ],
  "datecheck": [
   "Spain votes on Sunday 29 November; its campaign, not its result, is what the day held.",
@@ -142,17 +276,61 @@
   "The Copa Libertadores final was played on Friday 27 November, so it is not on this page."
  ],
  "pins": [
-  { "lon": 34.5, "lat": 31.5, "n": 1 },
-  { "lon": 31.0, "lat": 48.5, "n": 2 },
-  { "lon": 121.0, "lat": 23.7, "n": 3 },
-  { "lon": -0.1, "lat": 51.5, "n": 4 },
-  { "lon": 46.7, "lat": 24.7, "n": 5 },
-  { "lon": 48.2, "lat": 14.0, "n": 6 },
-  { "lon": 71.1, "lat": 34.9, "n": 7 },
-  { "lon": 97.0, "lat": 21.0, "n": 8 },
-  { "lon": 145.0, "lat": -37.8, "n": 9 },
-  { "lon": -77.0, "lat": 38.9, "n": 10 },
-  { "lon": -58.4, "lat": -34.6, "n": 11 }
+  {
+   "lon": 34.5,
+   "lat": 31.5,
+   "n": 1
+  },
+  {
+   "lon": 31.0,
+   "lat": 48.5,
+   "n": 2
+  },
+  {
+   "lon": 121.0,
+   "lat": 23.7,
+   "n": 3
+  },
+  {
+   "lon": -0.1,
+   "lat": 51.5,
+   "n": 4
+  },
+  {
+   "lon": 46.7,
+   "lat": 24.7,
+   "n": 5
+  },
+  {
+   "lon": 48.2,
+   "lat": 14.0,
+   "n": 6
+  },
+  {
+   "lon": 71.1,
+   "lat": 34.9,
+   "n": 7
+  },
+  {
+   "lon": 97.0,
+   "lat": 21.0,
+   "n": 8
+  },
+  {
+   "lon": 145.0,
+   "lat": -37.8,
+   "n": 9
+  },
+  {
+   "lon": -77.0,
+   "lat": 38.9,
+   "n": 10
+  },
+  {
+   "lon": -58.4,
+   "lat": -34.6,
+   "n": 11
+  }
  ],
  "legend": "SOURCED, EVERY LINE: CONFIRMED two or more reports · OFFICIAL state body · CLAIM one side's account",
  "credits": "Photos: Wikimedia Commons, CC BY 2.0/3.0/4.0 or public domain; Taipei panel drawn for this page; licences in research/photo-credits.json"

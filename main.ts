@@ -431,14 +431,14 @@ const creditR = bandRect('credits', 20, 1000, W - 40, 14);
   const colW = (alsoR.w - 40) / 3;
   page.also.forEach((a: any, i: number) => {
     const col = i % 3, row = Math.floor(i / 3);
-    const x = alsoR.x + col * (colW + 20), y = y0 + 30 + row * 14;
+    const x = alsoR.x + col * (colW + 20), y = y0 + 30 + row * 11;
     const num = String(a.num).padStart(2, '0');
     text(num, x, y, { font: 'bold', size: 8, color: RED });
-    const w = measure(a.text, 'serif', 9);
+    const w = measure(a.text, 'serif', 8);
     const sw = measure(a.source, 'bold', 8);
-    headlineRecs.push({ text: a.text, lines: [text(a.text, x + 16, y, { size: 9, color: INK, maxW: colW - 16 })] });
-    if (16 + w + 6 + sw > colW) { bad++; console.error('ALSO TOO LONG', JSON.stringify(a.text), 16 + w + 6 + sw, colW); }
-    text(a.source, x + 16 + w + 6, y, { font: 'bold', size: 8, color: MUTED, maxW: colW - 16 - w - 6 });
+    headlineRecs.push({ text: a.text, lines: [text(a.text, x + 14, y, { size: 8, color: INK, maxW: colW - 14 })] });
+    if (14 + w + 5 + sw > colW) { bad++; console.error('ALSO TOO LONG', JSON.stringify(a.text), 14 + w + 5 + sw, colW); }
+    text(a.source, x + 14 + w + 5, y, { font: 'bold', size: 8, color: MUTED, maxW: colW - 14 - w - 5 });
   });
 }
 
