@@ -1,6 +1,6 @@
 {
  "kicker": "THE DAY'S NEWS, WORLDWIDE",
- "edition": "10 REGIONS · 35 STORIES",
+ "edition": "10 REGIONS · 24 STORIES",
  "date": "SATURDAY 28 NOVEMBER 2026",
  "leadlines": [
   "Gaza clinic strike kills two MSF guards",
@@ -10,19 +10,19 @@
  "regions": [
   {
    "name": "EUROPE",
-   "count": 4
-  },
-  {
-   "name": "E. EUROPE",
    "count": 3
   },
   {
+   "name": "E. EUROPE",
+   "count": 2
+  },
+  {
    "name": "MIDDLE EAST",
-   "count": 4
+   "count": 3
   },
   {
    "name": "AFRICA",
-   "count": 8
+   "count": 3
   },
   {
    "name": "S. ASIA",
@@ -34,7 +34,7 @@
   },
   {
    "name": "SE ASIA",
-   "count": 3
+   "count": 2
   },
   {
    "name": "OCEANIA",
@@ -42,11 +42,11 @@
   },
   {
    "name": "N. AMERICA",
-   "count": 3
+   "count": 2
   },
   {
    "name": "LATIN AMERICA",
-   "count": 3
+   "count": 2
   }
  ],
  "utc": [
@@ -57,14 +57,6 @@
   {
    "t": "08:22",
    "e": "Peru, Ecuador floods"
-  },
-  {
-   "t": "12:00",
-   "e": "Victoria concession"
-  },
-  {
-   "t": "13:30",
-   "e": "Macy's parade"
   },
   {
    "t": "14:50",
@@ -166,132 +158,77 @@
    "confidence": "CONFIRMED"
   }
  ],
- "alsoTitle": "ALSO ON SATURDAY 28 NOVEMBER: 24 MORE STORIES, BY REGION",
+ "alsoTitle": "ALSO ON SATURDAY 28 NOVEMBER: 13 MORE STORIES, BY REGION",
  "also": [
   {
    "num": 12,
-   "text": "Tirana clashes injure 35",
+   "text": "Tirana clashes injure 35 on independence day",
    "source": "AFP"
   },
   {
    "num": 13,
-   "text": "1,000 migrants reach Crete",
+   "text": "1,000 migrants reach Crete and Gavdos",
    "source": "AL JAZEERA"
   },
   {
    "num": 14,
-   "text": "Iran warns Iraq on US role",
+   "text": "Zelensky sanctions 148 drone makers",
    "source": "BABEL"
   },
   {
    "num": 15,
-   "text": "India orders food labels",
+   "text": "Iran warns Iraq against US 'instrument'",
    "source": "AL JAZEERA"
   },
   {
    "num": 16,
-   "text": "Japan births rise after 11 yrs",
+   "text": "Algeria reports 34.5% election turnout",
    "source": "APS"
   },
   {
    "num": 17,
-   "text": "Sarawak GPS wins 29 seats",
+   "text": "Sudan's Burhan accuses four neighbours",
    "source": "SUDAN TIMES"
   },
   {
    "num": 18,
-   "text": "El Nino floods hit Peru",
+   "text": "India court orders food warning labels",
    "source": "LIVELAW"
   },
   {
    "num": 19,
-   "text": "Zelensky sanctions 148",
+   "text": "Japan's births rise for the first time in 11 years",
    "source": "JIJI PRESS"
   },
   {
    "num": 20,
-   "text": "Sudan accuses four neighbours",
+   "text": "Taiwan tracks 33 PLA aircraft",
    "source": "MND"
   },
   {
    "num": 21,
-   "text": "Taiwan tracks 33 PLA aircraft",
+   "text": "Sarawak's GPS wins 29 seats unopposed",
    "source": "BERNAMA"
   },
   {
    "num": 22,
-   "text": "PNG defers 2027 budget",
+   "text": "PNG defers 2027 budget to 1 December",
    "source": "PMNEC"
   },
   {
    "num": 23,
-   "text": "Alberta walks back review",
+   "text": "Alberta walks back abortion review claim",
    "source": "CBC"
   },
   {
    "num": 24,
-   "text": "Alberta walks back review",
+   "text": "El Nino floods hit Peru and Ecuador",
    "source": "AL JAZEERA"
-  },
-  {
-   "num": 25,
-   "text": "DR Congo: Lubanga offensive",
-   "source": "LE MONDE"
-  },
-  {
-   "num": 26,
-   "text": "DR Congo Ebola toll higher",
-   "source": "DW"
-  },
-  {
-   "num": 27,
-   "text": "Ukraine: Libya strike uncoordinated",
-   "source": "REUTERS"
-  },
-  {
-   "num": 28,
-   "text": "Macy's parade after storm",
-   "source": "CBS"
-  },
-  {
-   "num": 29,
-   "text": "Black Friday online $13.1bn",
-   "source": "ADOBE"
-  },
-  {
-   "num": 30,
-   "text": "ASEAN code talks run to 2027",
-   "source": "MENA FN"
-  },
-  {
-   "num": 31,
-   "text": "Jamaica reach first World Cup",
-   "source": "REUTERS"
-  },
-  {
-   "num": 32,
-   "text": "UN warns famine risk rising",
-   "source": "TV5"
-  },
-  {
-   "num": 33,
-   "text": "UK PM vows anti-Muslim fight",
-   "source": "YENI SAFAK"
-  },
-  {
-   "num": 34,
-   "text": "14 die in Spain boat sinking",
-   "source": "XINHUA"
-  },
-  {
-   "num": 35,
-   "text": "Mecca alliance aims at peace",
-   "source": "YENI SAFAK"
   }
  ],
  "numbers": [
   {
-   "n": "35",
+   "n": "24",
    "m": "stories here, across ten regions"
   },
   {
