@@ -390,20 +390,6 @@ page.cards.forEach((c: any, i: number) => {
   labels.push({ x: x + CW - tw, baseline: y + 72, size: 10, font: 'bold', tracking: 0.5, text: tag });
 });
 
-// numbers band, full width under the cards
-{
-  const bx = 14, by = 692, bw = W - 28, bh = 54;
-  rect(bx, by, bw, bh, TINT);
-  text('THE DAY IN NUMBERS', bx + 10, by + 13, { font: 'bold', size: 9, tracking: 1, color: RED, maxW: bw - 20 });
-  const cell = (bw - 20) / 4;
-  page.numbers.forEach((n: any, i: number) => {
-    const nx = bx + 10 + i * cell;
-    text(n.n, nx, by + 36, { font: 'bold', size: 20, maxW: cell - 10 });
-    const m = para(n.m, nx, by + 50, cell - 10, 10, { size: 9, color: MUTED });
-    if (m > 1) { bad++; console.error('NUMBER CAPTION TOO LONG', JSON.stringify(n.m), m); }
-  });
-}
-
 // ---------- bottom band ----------
 // One bounded rect per element. The old page let the ALSO rows, the map and the
 // date check share the same y range, so the eye saw a collision the text-box
@@ -416,10 +402,10 @@ function bandRect(name: string, x: number, y: number, w: number, h: number) {
   return r;
 }
 const GUT = 8;
-const alsoR = bandRect('ALSO strip', 20, 754, W - 40, 90);
-const mapHeadR = bandRect('map heading', 20, 852, 340, 14);
-const mapR = bandRect('map panel', 20, 874, 340, 96);
-const dateR = bandRect('date-check column', 376, 852, W - 20 - 376, 118);
+const alsoR = bandRect('ALSO strip', 20, 690, W - 40, 140);
+const mapHeadR = bandRect('map heading', 20, 838, 340, 14);
+const mapR = bandRect('map panel', 20, 860, 340, 110);
+const dateR = bandRect('date-check column', 376, 838, W - 20 - 376, 128);
 const legendR = bandRect('legend', 20, 978, W - 40, 14);
 const creditR = bandRect('credits', 20, 1000, W - 40, 14);
 
@@ -431,7 +417,7 @@ const creditR = bandRect('credits', 20, 1000, W - 40, 14);
   const colW = (alsoR.w - 40) / 3;
   page.also.forEach((a: any, i: number) => {
     const col = i % 3, row = Math.floor(i / 3);
-    const x = alsoR.x + col * (colW + 20), y = y0 + 30 + row * 14;
+    const x = alsoR.x + col * (colW + 20), y = y0 + 30 + row * 13;
     const num = String(a.num).padStart(2, '0');
     text(num, x, y, { font: 'bold', size: 8, color: RED });
     const w = measure(a.text, 'serif', 9);
