@@ -1,7 +1,7 @@
 [
  {
   "file": "assets/photos/gaza.png",
-  "commons_file": "مستشفى الشفاء في غزة بعد القصف، 2025، J.B20241221 7938.MP4.22 27 32 15.Still001.jpg",
+  "commons_file": "\u0645\u0633\u062a\u0634\u0641\u0649 \u0627\u0644\u0634\u0641\u0627\u0621 \u0641\u064a \u063a\u0632\u0629 \u0628\u0639\u062f \u0627\u0644\u0642\u0635\u0641\u060c 2025\u060c J.B20241221 7938.MP4.22 27 32 15.Still001.jpg",
   "author": "Jaber Jehad Badwan",
   "license": "CC BY-SA 4.0",
   "source_url": "https://commons.wikimedia.org/wiki/File:%D9%85%D8%B3%D8%AA%D8%B4%D9%81%D9%89_%D8%A7%D9%84%D8%B4%D9%81%D8%A7%D8%A1_%D9%81%D9%8A_%D8%BA%D8%B2%D8%A9_%D8%A8%D8%B9%D8%AF_%D8%A7%D9%84%D9%82%D8%B5%D9%81%D8%8C_2025%D8%8C_J.B20241221_7938.MP4.22_27_32_15.Still001.jpg"
@@ -9,8 +9,15 @@
  {
   "file": "assets/photos/kyiv-power.png",
   "commons_file": "CHP Station (TEC-5) in Kiev burning after missile strike on 9.03.2023 (54201619864).jpg",
-  "author": "Estemelmo Nólemë",
+  "author": "Estemelmo N\u00f3lem\u00eb",
   "license": "CC BY 2.0",
   "source_url": "https://commons.wikimedia.org/wiki/File:CHP_Station_(TEC-5)_in_Kiev_burning_after_missile_strike_on_9.03.2023_(54201619864).jpg"
+ },
+ {
+  "file": "taipei-vote.png",
+  "title": "2014 Taiwan voters queueing to vote",
+  "source": "https://commons.wikimedia.org/wiki/File:2014%E5%B9%B4%E5%8F%B0%E7%81%A3%E9%81%B8%E6%B0%91%E6%8E%92%E9%9A%8A%E7%AD%89%E5%80%99%E6%8A%95%E7%A5%A8.jpg",
+  "licence": "Public domain",
+  "author": "Wikimedia Commons contributor"
  }
 ]
