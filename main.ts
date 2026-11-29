@@ -1,5 +1,5 @@
 // ponytail: everything is drawn here from repo assets; no deps, no network.
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { deflateSync, inflateSync } from 'node:zlib';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -54,10 +54,10 @@ function polygon(pts: number[][], c: RGB) {
   }
 }
 
-// ---------- photos (8-bit grayscale PNG) ----------
-type Bitmap = { w: number; h: number; d: Uint8Array };
-function decodeGrayPng(buf: Uint8Array): Bitmap {
-  let p = 8, w = 0, h = 0;
+// ---------- photos + atlas (8-bit PNG) ----------
+type Bitmap = { w: number; h: number; d: Uint8Array; ch: number };
+function decodePng(buf: Uint8Array): Bitmap {
+  let p = 8, w = 0, h = 0, ct = 0;
   const idat: Uint8Array[] = [];
   const rd32 = (o: number) => ((buf[o] << 24) | (buf[o + 1] << 16) | (buf[o + 2] << 8) | buf[o + 3]) >>> 0;
   while (p < buf.length) {
@@ -66,14 +66,16 @@ function decodeGrayPng(buf: Uint8Array): Bitmap {
     if (type === 'IHDR') {
       w = (body[0] << 24) | (body[1] << 16) | (body[2] << 8) | body[3];
       h = (body[4] << 24) | (body[5] << 16) | (body[6] << 8) | body[7];
-      if (body[8] !== 8 || body[9] !== 0) throw new Error('need 8-bit grayscale png');
+      if (body[8] !== 8) throw new Error('need 8-bit png');
+      ct = body[9];
+      if (ct !== 0 && ct !== 2) throw new Error('need gray or rgb png, got color type ' + ct);
     } else if (type === 'IDAT') idat.push(body);
     else if (type === 'IEND') break;
     p += 12 + len;
   }
+  const bpp = ct === 2 ? 3 : 1, stride = w * bpp;
   const raw = new Uint8Array(inflateSync(Buffer.concat(idat.map(b => Buffer.from(b)))));
-  const out = new Uint8Array(w * h);
-  const stride = w, bpp = 1;
+  const out = new Uint8Array(w * h * bpp);
   for (let y = 0; y < h; y++) {
     const f = raw[y * (stride + 1)];
     const row = raw.subarray(y * (stride + 1) + 1, (y + 1) * (stride + 1));
@@ -90,12 +92,12 @@ function decodeGrayPng(buf: Uint8Array): Bitmap {
       out[o + x] = v & 255;
     }
   }
-  return { w, h, d: out };
+  return { w, h, d: out, ch: bpp };
 }
 const photoCache = new Map<string, Bitmap>();
 function photo(name: string) {
   let b = photoCache.get(name);
-  if (!b) { b = decodeGrayPng(readFileSync(join(ROOT, 'assets', 'photos', name))); photoCache.set(name, b); }
+  if (!b) { b = decodePng(readFileSync(join(ROOT, 'assets', 'photos', name))); photoCache.set(name, b); }
   return b;
 }
 // box crop of photo into dest rect, duotone ink -> paper
@@ -116,179 +118,96 @@ function drawPhoto(name: string, x: number, y: number, w: number, h: number) {
   }
 }
 
-// ---------- fonts ----------
-type Glyph = { adv: number; bbox: number[] | null; c: number[][][] };
-type Font = { em: number; glyphs: Record<string, Glyph> };
-const fonts: Record<string, Font> = {};
-function font(name: string): Font {
-  if (!fonts[name]) fonts[name] = JSON.parse(readFileSync(join(ROOT, 'assets', `font-${name}.json`), 'utf8'));
-  return fonts[name];
-}
-type Mask = { asc: number; left: number; w: number; h: number; m: Uint8Array; adv: number };
-const masks = new Map<string, Mask>();
-const SS = 4;
-function maskOf(fname: string, size: number, ch: string): Mask {
-  const key = fname + '|' + size + '|' + ch;
-  const hit = masks.get(key);
-  if (hit) return hit;
-  const f = font(fname), g = f.glyphs[ch] || f.glyphs['?'];
-  const s = size / f.em;
-  let mk: Mask;
-  if (!g || g.c.length === 0) {
-    mk = { asc: 0, left: 0, w: 0, h: 0, m: new Uint8Array(0), adv: g ? g.adv * s : size * 0.3 };
-  } else {
-    const bb = g.bbox || [0, 0, size / s, size / s];
-    const pad = 1;
-    const x0 = bb[0] * s - pad, x3 = bb[2] * s + pad, y0 = bb[1] * s - pad, y3 = bb[3] * s + pad;
-    const mw = Math.max(1, Math.ceil((x3 - x0) * SS)), mh = Math.max(1, Math.ceil((y3 - y0) * SS));
-    const m = new Uint8Array(mw * mh);
-    // collect edges in supersampled space
-    const edges: number[][] = [];
-    for (const cn of g.c) {
-      const pts: number[][] = [];
-      const tx = (v: number) => (v * s - x0) * SS;
-      const ty = (v: number) => (v * s - y0) * SS;
-      const push = (ax: number, ay: number) => pts.push([tx(ax), ty(ay)]);
-      let penX = 0, penY = 0, startX = 0, startY = 0;
-      let prevX = 0, prevY = 0, have = false;
-      for (let i = 0; i < cn.length; i++) {
-        const [ax, ay, fl] = cn[i];
-        if (fl === 1) {
-          if (!have) { penX = ax; penY = ay; startX = ax; startY = ay; have = true; push(ax, ay); }
-          else if (penX !== ax || penY !== ay) { quad(pts, tx(penX), ty(penY), tx(prevX), ty(prevY), tx(ax), ty(ay)); push(ax, ay); }
-          else push(ax, ay);
-          penX = ax; penY = ay;
-        } else if (fl === 0) {
-          prevX = ax; prevY = ay;
-          const nxt = cn[(i + 1) % cn.length];
-          if (nxt[2] !== 1) {
-            // implied on-curve midpoint
-            const mx = (ax + nxt[0]) / 2, my = (ay + nxt[1]) / 2;
-            quad(pts, tx(penX), ty(penY), tx(ax), ty(ay), tx(mx), ty(my));
-            push(mx, my);
-            penX = mx; penY = my;
-          }
-        } else {
-          const c2 = cn[i + 1], end = cn[i + 2];
-          cub(pts, tx(penX), ty(penY), tx(ax), ty(ay), tx(c2[0]), ty(c2[1]), tx(end[0]), ty(end[1]));
-          i += 2;
-          penX = end[0]; penY = end[1];
-          push(end[0], end[1]);
-        }
-      }
-      pts.push([tx(startX), ty(startY)]);
-      for (let i = 0; i + 1 < pts.length; i++) edges.push([pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1]]);
-    }
-    for (let j = 0; j < mh; j++) {
-      const yc = j + 0.5, xs: number[] = [];
-      for (const e of edges) {
-        const [ax, ay, bx, by] = e;
-        if ((ay <= yc && by > yc) || (by <= yc && ay > yc)) xs.push(ax + ((yc - ay) / (by - ay)) * (bx - ax));
-      }
-      xs.sort((p, q) => p - q);
-      for (let k = 0; k + 1 < xs.length; k += 2) {
-        const i0 = Math.max(0, Math.ceil(xs[k])), i1 = Math.min(mw, Math.ceil(xs[k + 1]));
-        for (let i = i0; i < i1; i++) m[j * mw + i] = 255;
-      }
-    }
-    // mask rows were filled bottom-up (font y grows up); flip to image order
-    for (let a = 0, b = mh - 1; a < b; a++, b--) {
-      for (let x = 0; x < mw; x++) {
-        const t = m[a * mw + x];
-        m[a * mw + x] = m[b * mw + x];
-        m[b * mw + x] = t;
-      }
-    }
-    mk = { asc: (bb[3] * s) + pad, left: bb[0] * s - pad, w: mw, h: mh, m, adv: g.adv * s };
-  }
-  masks.set(key, mk);
-  return mk;
-}
-function quad(pts: number[][], x0: number, y0: number, cx: number, cy: number, x1: number, y1: number) {
-  const n = 12;
-  for (let i = 1; i <= n; i++) {
-    const t = i / n, u = 1 - t;
-    pts.push([u * u * x0 + 2 * u * t * cx + t * t * x1, u * u * y0 + 2 * u * t * cy + t * t * y1]);
-  }
-}
-function cub(pts: number[][], x0: number, y0: number, c1x: number, c1y: number, c2x: number, c2y: number, x1: number, y1: number) {
-  const n = 14;
-  for (let i = 1; i <= n; i++) {
-    const t = i / n, u = 1 - t;
-    pts.push([
-      u * u * u * x0 + 3 * u * u * t * c1x + 3 * u * t * t * c2x + t * t * t * x1,
-      u * u * u * y0 + 3 * u * u * t * c1y + 3 * u * t * t * c2y + t * t * t * y1,
-    ]);
-  }
+// ---------- text: baked Georgia atlas ----------
+// assets/font-atlas.png (+ .json) is rendered once by tools/bake-atlas.mjs with
+// ImageMagick. Run time only blits integer glyph boxes at their recorded advances.
+type Glyph = { x: number; y: number; w: number; h: number; bx: number; by: number; adv: number };
+type Face = { size: number; cap: number; asc: number; desc: number; glyphs: Record<string, Glyph> };
+type Atlas = { faces: Record<string, Record<string, Face>>; w: number; h: number };
+const atlasData: Atlas = JSON.parse(readFileSync(join(ROOT, 'assets', 'font-atlas.json'), 'utf8'));
+const atlasImg = decodePng(readFileSync(join(ROOT, 'assets', 'font-atlas.png')));
+const atlas = atlasImg.d;
+function faceOf(name: string, size: number): Face {
+  const f = atlasData.faces[name]?.[size];
+  if (!f) throw new Error(`no atlas face ${name} ${size}`);
+  return f;
 }
 
 // ---------- text ----------
-type TextOpts = { font?: string; size: number; color?: RGB; tracking?: number; align?: 'left' | 'center' | 'right' };
+type TextOpts = { font?: 'serif' | 'bold'; size: number; color?: RGB; tracking?: number; align?: 'left' | 'center' | 'right'; maxW?: number };
 const boxes: { x: number; y: number; w: number; h: number; t: string }[] = [];
 // labels are the only small type we promise is readable; every one is measured after render
-const labels: { x: number; y: number; size: number; font: string; tracking: number; text: string }[] = [];
+const labels: { x: number; baseline: number; size: number; font: string; tracking: number; text: string }[] = [];
 let bad = 0;
-function measure(str: string, fname: string, size: number, tracking = 0) {
-  let w = 0;
-  for (const ch of str) w += maskOf(fname, size, ch).adv + tracking;
-  return w;
-}
-function text(str: string, x: number, y: number, o: TextOpts) {
-  const fname = o.font || 'serif';
-  const tracking = o.tracking || 0;
-  const total = measure(str, fname, o.size, tracking);
-  let pen = x - (o.align === 'center' ? total / 2 : o.align === 'right' ? total : 0);
-  const left = pen;
+type Placed = { g: Glyph; dx: number };
+function layout(str: string, font: string, size: number, tracking = 0) {
+  const f = faceOf(font, size);
+  const out: Placed[] = [];
+  let adv = 0, prevRight = -Infinity;
   for (const ch of str) {
-    const mk = maskOf(fname, o.size, ch);
-    blitMask(mk, pen + mk.left, y - mk.asc, o.color || INK);
-    pen += mk.adv + tracking;
+    const g = f.glyphs[ch];
+    if (!g) throw new Error(`no glyph ${JSON.stringify(ch)} in ${font} ${size}`);
+    let dx = Math.round(adv) + g.bx;
+    if (g.w && dx <= prevRight) {
+      const shift = prevRight + 1 - dx;
+      dx += shift;
+      adv += shift;
+    }
+    out.push({ g, dx });
+    if (g.w) prevRight = dx + g.w - 1;
+    adv += g.adv + tracking;
   }
-  const asc = o.size * 0.74, desc = o.size * 0.24;
-  boxes.push({ x: left, y: y - asc, w: total, h: asc + desc, t: str.slice(0, 40) });
-  return total;
+  return { out, width: Math.max(Math.round(adv), prevRight + 1) };
 }
-function blitMask(mk: Mask, x: number, y: number, c: RGB) {
-  if (!mk.w) return;
-  const ox = Math.round(x), oy = Math.round(y);
-  const per = SS * SS;
-  for (let j = 0; j < mk.h; j += SS) {
-    for (let i = 0; i < mk.w; i += SS) {
-      let s = 0;
-      for (let b = 0; b < SS; b++) {
-        const row = (j + b) * mk.w;
-        for (let a = 0; a < SS; a++) s += mk.m[row + i + a] ? 1 : 0;
-      }
-      if (!s) continue;
-      const dx = ox + (i / SS) | 0, dy = oy + (j / SS) | 0;
-      if (dx < 0 || dy < 0 || dx >= W || dy >= H) continue;
-      blend(dy * W + dx, c, s / per);
+function measure(str: string, font: string, size: number, tracking = 0) {
+  return layout(str, font, size, tracking).width;
+}
+function text(str: string, x: number, baseline: number, o: TextOpts) {
+  const f = faceOf(o.font || 'serif', o.size);
+  const { out, width } = layout(str, o.font || 'serif', o.size, o.tracking || 0);
+  const base = Math.round(baseline);
+  const left = Math.round(x) - (o.align === 'center' ? Math.round(width / 2) : o.align === 'right' ? width : 0);
+  for (const p of out) if (p.g.w) blitGlyph(p.g, left + p.dx, base, o.color || INK);
+  boxes.push({ x: left, y: base - f.asc, w: width, h: f.asc + f.desc, t: str.slice(0, 40) });
+  if (o.maxW !== undefined && width > o.maxW) { bad++; console.error('TEXT OVERFLOW', width, '>', o.maxW, JSON.stringify(str)); }
+  return width;
+}
+function blitGlyph(g: Glyph, x: number, baseline: number, c: RGB) {
+  for (let j = 0; j < g.h; j++) {
+    const dy = baseline + g.by + j;
+    if (dy < 0 || dy >= H) continue;
+    const src = (g.y + j) * atlasImg.w + g.x;
+    for (let i = 0; i < g.w; i++) {
+      const dx = x + g.bx + i;
+      if (dx < 0 || dx >= W) continue;
+      const v = atlas[(src + i) * atlasImg.ch];
+      if (v) blend(dy * W + dx, c, v / 255);
     }
   }
 }
-function wrap(str: string, maxW: number, fname: string, size: number, tracking = 0) {
+function wrap(str: string, maxW: number, font: string, size: number, tracking = 0) {
   const words = str.split(' ');
   const lines: string[] = [];
   let cur = '';
   for (const w of words) {
     const test = cur ? cur + ' ' + w : w;
-    if (measure(test, fname, size, tracking) > maxW && cur) { lines.push(cur); cur = w; }
+    if (measure(test, font, size, tracking) > maxW && cur) { lines.push(cur); cur = w; }
     else cur = test;
   }
   if (cur) lines.push(cur);
   return lines;
 }
-function para(str: string, x: number, y: number, maxW: number, lh: number, o: TextOpts) {
+function para(str: string, x: number, baseline: number, maxW: number, lh: number, o: TextOpts) {
   const lines = wrap(str, maxW, o.font || 'serif', o.size, o.tracking || 0);
-  lines.forEach((ln, i) => text(ln, x, y + i * lh, o));
+  lines.forEach((ln, i) => text(ln, x, baseline + i * lh, { ...o, maxW }));
   return lines.length;
 }
 
 // ---------- world map ----------
 const world: number[][][] = JSON.parse(readFileSync(join(ROOT, 'assets', 'world.json'), 'utf8'));
 function drawMap(x: number, y: number, w: number, h: number, pins: { lon: number; lat: number; n: number }[]) {
-  const latSpan = 140, lonSpan = 360;
-  const proj = (lon: number, lat: number): number[] => [x + ((lon + 180) / lonSpan) * w, y + ((72 - lat) / latSpan) * h];
+  const latSpan = 100, lonSpan = 360;
+  const proj = (lon: number, lat: number): number[] => [x + ((lon + 180) / lonSpan) * w, y + ((60 - lat) / latSpan) * h];
   for (const poly of world) {
     const pts = poly.map(p => proj(p[0], p[1]));
     polygon(pts, [150, 140, 120]);
@@ -297,7 +216,7 @@ function drawMap(x: number, y: number, w: number, h: number, pins: { lon: number
     const [cx, cy] = proj(p.lon, p.lat);
     rect(cx - 4.5, cy - 4.5, 9, 9, PAPER);
     rect(cx - 4, cy - 4, 8, 8, RED);
-    text(String(p.n), cx, cy + 2.6, { font: 'sans', size: 7.2, color: PAPER, align: 'center' });
+    text(String(p.n), cx, cy + 3, { font: 'bold', size: 8, color: PAPER, align: 'center' });
   }
 }
 
@@ -307,46 +226,39 @@ const page = JSON.parse(readFileSync(join(ROOT, 'page.json'), 'utf8'));
 fill(PAPER);
 
 // header
-text(page.kicker, 20, 24, { font: 'sans', size: 9, tracking: 1.9, color: MUTED });
-text(page.edition || 'WORLD EDITION', W - 20, 24, { font: 'sans', size: 9, tracking: 1.9, color: MUTED, align: 'right' });
-text(page.date, W / 2, 76, { font: 'serifbold', size: 48, tracking: 0.2, align: 'center' });
+text(page.kicker, 20, 26, { font: 'bold', size: 9, tracking: 1, color: MUTED });
+text(page.edition || 'WORLD EDITION', W - 20, 26, { font: 'bold', size: 9, tracking: 1, color: MUTED, align: 'right', maxW: W - 40 });
+text(page.date, W / 2, 78, { font: 'bold', size: 48, align: 'center', maxW: W - 40 });
 hline(20, 86, W - 40, 2);
-ConstrainLeadLines();
-function ConstrainLeadLines() {
-  const leads: string[] = page.leadlines;
-  const one = leads.join('  ·  ');
-  if (measure(one, 'serif', 11.5) <= W - 40) { text(one, W / 2, 104, { size: 11.5, align: 'center', color: MUTED }); return; }
-  text(one, 20, 102, { size: 10.2, color: MUTED });
-}
+const leadline = page.leadlines.join('  ·  ');
+if (measure(leadline, 'serif', 11) <= W - 40) text(leadline, W / 2, 104, { size: 11, align: 'center', color: MUTED, maxW: W - 40 });
+else text(leadline, 20, 102, { size: 10, color: MUTED, maxW: W - 40 });
 
 // region strip
 let rx = 20;
-text('REGIONS', rx, 122, { font: 'sans', size: 8.2, tracking: 1.2, color: RED });
-rx += measure('REGIONS', 'sans', 8.2, 1.2) + 8;
-for (const r of page.regions) {
+text('REGIONS', rx, 122, { font: 'bold', size: 9, tracking: 1, color: RED });
+rx += measure('REGIONS', 'bold', 9, 1) + 8;
+page.regions.forEach((r: any, i: number) => {
   const s = `${r.name} ${r.count}`;
-  const w = measure(s, 'sans', 8.6, 0.4);
-  text(s, rx, 122, { font: 'sans', size: 8.6, tracking: 0.4, color: INK });
+  const w = measure(s, 'bold', 9);
+  text(s, rx, 122, { font: 'bold', size: 9, color: INK, maxW: W - 20 - rx });
   rx += w;
-  if (r !== page.regions[page.regions.length - 1]) {
-    text('·', rx + 2, 122, { font: 'sans', size: 8.6, color: MUTED });
-    rx += 10;
-  }
-}
+  if (i < page.regions.length - 1) { text('·', rx + 2, 122, { font: 'bold', size: 9, color: MUTED }); rx += 10; }
+});
 
 // utc strip
 hline(20, 128, W - 40, 0.8);
 let ux = 20;
-text('UTC', ux, 143, { font: 'sans', size: 8, tracking: 1.2, color: RED });
-ux += 22;
-for (const u of page.utc) {
+text('UTC', ux, 143, { font: 'bold', size: 9, tracking: 1, color: RED });
+ux += measure('UTC', 'bold', 9, 1) + 8;
+page.utc.forEach((u: any, i: number) => {
+  if (i) { text('·', ux, 143, { size: 10, color: MUTED }); ux += 12; }
   const s = u.t + ' ' + u.e;
-  const w = measure(s, 'serif', 9.2);
-  if (ux + w > W - 20) break;
-  text(s, ux, 143, { size: 9.2, color: INK });
+  const w = measure(s, 'serif', 10);
+  if (ux + w > W - 20) return;
+  text(s, ux, 143, { size: 10, color: INK, maxW: W - 20 - ux });
   ux += w + 12;
-  if (u !== page.utc[page.utc.length - 1]) { text('·', ux - 8, 143, { size: 9.2, color: MUTED }); }
-}
+});
 hline(20, 148, W - 40, 2);
 
 // lead cards: one big photo each, captioned, then the story
@@ -355,47 +267,45 @@ page.leads.forEach((c: any, i: number) => {
   const x = 20 + i * (LW + GAPL), y = 156;
   drawPhoto(c.photo, x, y, LW, LH);
   hline(x, y + LH, LW, 0.8);
-  const capW = measure(c.caption, 'sans', 14);
-  if (capW > LW) { bad++; console.error('CAPTION TOO LONG', capW, JSON.stringify(c.caption)); }
-  text(c.caption, x, y + 217, { font: 'sans', size: 14, color: INK });
-  text(c.kicker, x, y + 232, { font: 'sans', size: 14, tracking: 0.7, color: RED });
-  labels.push({ x, y: y + 232, size: 15, font: 'sans', tracking: 0.7, text: c.kicker });
-  const hl = wrap(c.headline, LW, 'serifbold', 22);
+  text(c.caption, x, y + 217, { font: 'serif', size: 14, color: INK, maxW: LW });
+  text(c.kicker, x, y + 232, { font: 'bold', size: 14, color: RED, maxW: LW });
+  labels.push({ x, baseline: y + 232, size: 14, font: 'bold', tracking: 0, text: c.kicker });
+  const hl = wrap(c.headline, LW, 'bold', 22);
   if (hl.length > 2) { bad++; console.error('LEAD HEADLINE TOO LONG', JSON.stringify(c.headline), hl.length); }
-  hl.slice(0, 2).forEach((ln: string, k: number) => text(ln, x, y + 254 + k * 23, { font: 'serifbold', size: 22 }));
-  const sf = para(c.standfirst, x, y + 296, LW, 10.4, { size: 9.7, color: MUTED });
+  hl.slice(0, 2).forEach((ln: string, k: number) => text(ln, x, y + 254 + k * 23, { font: 'bold', size: 22, maxW: LW }));
+  const sf = para(c.standfirst, x, y + 296, LW, 11, { size: 10, color: MUTED });
   if (sf > 2) { bad++; console.error('LEAD STANDFIRST TOO LONG', JSON.stringify(c.headline), sf); }
   hline(x, y + 318, LW, 0.6);
-  text('WHY IT MATTERS', x, y + 327, { font: 'sans', size: 8.2, tracking: 0.6, color: RED });
-  const why = para(c.why, x, y + 337, LW, 10, { size: 8.4, color: INK });
+  text('WHY IT MATTERS', x, y + 326, { font: 'bold', size: 9, tracking: 1, color: RED, maxW: LW });
+  const why = para(c.why, x, y + 337, LW, 10, { size: 9, color: INK });
   if (why > 2) { bad++; console.error('LEAD WHY TOO LONG', JSON.stringify(c.headline), why); }
 });
 hline(20, 508, W - 40, 2);
 
 // 8 labelled secondary cards, 4 x 2. Fewer cards, bigger type: one idea per card.
-const CW = 231, CH = 78, GAPC = (W - 40 - CW * 4) / 3;
+const CW = 231, CH = 78, GAPC = 20;
 page.cards.forEach((c: any, i: number) => {
   const col = i % 4, row = Math.floor(i / 4);
   const x = 20 + col * (CW + GAPC), y = 518 + row * (CH + 12);
   hline(x, y, CW, 0.7);
-  text(c.label, x, y + 16, { font: 'sans', size: 12, tracking: 0.6, color: RED });
-  labels.push({ x, y: y + 16, size: 12, font: 'sans', tracking: 0.6, text: c.label });
-  const hl = wrap(c.headline, CW, 'serifbold', 18);
+  text(c.label, x, y + 16, { font: 'bold', size: 12, color: RED, maxW: CW });
+  labels.push({ x, baseline: y + 16, size: 12, font: 'bold', tracking: 0, text: c.label });
+  const hl = wrap(c.headline, CW, 'bold', 17);
   if (hl.length > 2) { bad++; console.error('CARD HEADLINE TOO LONG', JSON.stringify(c.headline), hl.length); }
-  hl.slice(0, 2).forEach((ln: string, k: number) => text(ln, x, y + 36 + k * 20, { font: 'serifbold', size: 18 }));
-  text(c.source, x, y + 72, { font: 'sans', size: 8.5, color: MUTED });
+  hl.slice(0, 2).forEach((ln: string, k: number) => text(ln, x, y + 36 + k * 20, { font: 'bold', size: 17, maxW: CW }));
+  text(c.source, x, y + 72, { font: 'serif', size: 9, color: MUTED, maxW: CW });
 });
 
 // numbers band, full width under the cards
 {
   const bx = 14, by = 692, bw = W - 28, bh = 54;
   rect(bx, by, bw, bh, TINT);
-  text('THE DAY IN NUMBERS', bx + 10, by + 13, { font: 'sans', size: 8, tracking: 1.2, color: RED });
+  text('THE DAY IN NUMBERS', bx + 10, by + 13, { font: 'bold', size: 9, tracking: 1, color: RED, maxW: bw - 20 });
   const cell = (bw - 20) / 4;
   page.numbers.forEach((n: any, i: number) => {
     const nx = bx + 10 + i * cell;
-    text(n.n, nx, by + 36, { font: 'serifbold', size: 19 });
-    const m = para(n.m, nx, by + 50, cell - 10, 10, { size: 8.8, color: MUTED });
+    text(n.n, nx, by + 36, { font: 'bold', size: 20, maxW: cell - 10 });
+    const m = para(n.m, nx, by + 50, cell - 10, 10, { size: 9, color: MUTED });
     if (m > 1) { bad++; console.error('NUMBER CAPTION TOO LONG', JSON.stringify(n.m), m); }
   });
 }
@@ -404,18 +314,18 @@ page.cards.forEach((c: any, i: number) => {
 {
   const y0 = 754;
   hline(20, y0, W - 40, 2);
-  text(page.alsoTitle, 20, y0 + 10, { font: 'sans', size: 9.4, tracking: 1.1, color: INK });
+  text(page.alsoTitle, 20, y0 + 10, { font: 'bold', size: 10, tracking: 1, color: INK, maxW: W - 40 });
   const colW = (W - 40 - 40) / 3;
   page.also.forEach((a: any, i: number) => {
     const col = i % 3, row = Math.floor(i / 3);
     const x = 20 + col * (colW + 20), y = y0 + 27 + row * 16;
     const num = String(a.num).padStart(2, '0');
-    text(num, x, y, { font: 'sans', size: 7.8, color: RED });
-    text(a.text, x + 16, y, { size: 9.4, color: INK });
-    const w = measure(a.text, 'serif', 9.4);
-    const sw = measure(a.source, 'sans', 7.2);
-    if (16 + w + 4 + sw > colW) { bad++; console.error('ALSO TOO LONG', JSON.stringify(a.text), 16 + w + 4 + sw, colW); }
-    text(a.source, x + 16 + w + 4, y, { font: 'sans', size: 7.2, color: MUTED });
+    text(num, x, y, { font: 'bold', size: 8, color: RED });
+    const w = measure(a.text, 'serif', 9);
+    const sw = measure(a.source, 'bold', 8);
+    text(a.text, x + 16, y, { size: 9, color: INK, maxW: colW - 16 });
+    if (16 + w + 6 + sw > colW) { bad++; console.error('ALSO TOO LONG', JSON.stringify(a.text), 16 + w + 6 + sw, colW); }
+    text(a.source, x + 16 + w + 6, y, { font: 'bold', size: 8, color: MUTED, maxW: colW - 16 - w - 6 });
   });
 }
 
@@ -423,19 +333,21 @@ page.cards.forEach((c: any, i: number) => {
 {
   const my = 856;
   hline(20, my - 8, W - 40, 0.8);
-  text('WHERE IT HAPPENED', 20, my + 4, { font: 'sans', size: 9.4, tracking: 1.2, color: INK });
+  text('WHERE IT HAPPENED', 20, my + 4, { font: 'bold', size: 10, tracking: 1, color: INK, maxW: 340 });
   drawMap(20, my + 12, 340, 100, page.pins);
   const lx = 376;
-  text('DATE CHECK', lx, my + 4, { font: 'sans', size: 9.4, tracking: 1.2, color: RED });
-  page.datecheck.forEach((d: string, i: number) => {
-    para(d, lx, my + 21 + i * 18, W - 24 - lx, 10, { size: 8.4, color: MUTED });
+  text('DATE CHECK', lx, my + 4, { font: 'bold', size: 10, tracking: 1, color: RED, maxW: W - 24 - lx });
+  let dy = my + 21;
+  page.datecheck.forEach((d: string) => {
+    const n = para(d, lx, dy, W - 24 - lx, 12, { size: 10, color: MUTED });
+    dy += n * 12 + 4;
   });
 }
 
 // footer
 hline(20, 985, W - 40, 2);
-text(page.legend, 20, 997, { font: 'sans', size: 7.6, tracking: 0.4, color: MUTED });
-text(page.credits, 20, 1008, { font: 'sans', size: 7.2, color: MUTED });
+text(page.legend, 20, 997, { font: 'serif', size: 9, color: MUTED, maxW: W - 40 });
+text(page.credits, 20, 1010, { font: 'serif', size: 9, color: MUTED, maxW: W - 40 });
 
 // ---------- checks ----------
 const stories = page.leads.length + page.cards.length + page.also.length;
@@ -476,18 +388,20 @@ const inkRows = (img: Uint8Array, x0: number, x1: number, y0: number, y1: number
   }
   return bot < 0 ? 0 : bot - top + 1;
 };
-let minCap = Infinity;
-const caps: { text: string; cap: number }[] = [];
+let minCap = Infinity, minCap300 = Infinity;
+const caps: { text: string; cap: number; cap300: number }[] = [];
 for (const l of labels) {
   const w = measure(l.text, l.font, l.size, l.tracking);
-  const cap = inkRows(px, Math.floor(l.x), Math.ceil(l.x + w + l.size * 0.1), Math.ceil(l.y - l.size * 0.74), Math.ceil(l.y));
-  caps.push({ text: l.text, cap });
+  const cap = inkRows(px, Math.floor(l.x), Math.ceil(l.x + w + l.size * 0.1), Math.ceil(l.baseline - l.size * 0.74), Math.ceil(l.baseline + 1));
+  const cap300 = cap * 300 / W;
+  caps.push({ text: l.text, cap, cap300 });
   if (cap < minCap) minCap = cap;
+  if (cap300 < minCap300) minCap300 = cap300;
   if (cap < CAP_FLOOR) { bad++; console.error('LABEL CAP TOO SMALL', cap, JSON.stringify(l.text)); }
 }
 if (!isFinite(minCap)) { bad++; console.error('NO LABELS MEASURED'); }
-console.log('label cap check:', minCap >= CAP_FLOOR ? 'PASS' : 'FAIL', '- min', minCap, 'px @1024, floor', CAP_FLOOR + 'px (the 300px review scale)');
-for (const c of caps) console.log('  cap', String(c.cap).padStart(2), 'px @1024  ', JSON.stringify(c.text));
+console.log('label cap check:', minCap >= CAP_FLOOR ? 'PASS' : 'FAIL', '- min', minCap, 'px @1024, floor', CAP_FLOOR + 'px');
+for (const c of caps) console.log('  cap', String(c.cap).padStart(2), 'px @1024 =', c.cap300.toFixed(2), 'px @300', JSON.stringify(c.text));
 
 // ---------- png ----------
 function crc32(b: Uint8Array) {
