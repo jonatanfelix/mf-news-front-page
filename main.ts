@@ -225,6 +225,8 @@ function cub(pts: number[][], x0: number, y0: number, c1x: number, c1y: number, 
 // ---------- text ----------
 type TextOpts = { font?: string; size: number; color?: RGB; tracking?: number; align?: 'left' | 'center' | 'right' };
 const boxes: { x: number; y: number; w: number; h: number; t: string }[] = [];
+// labels are the only small type we promise is readable; every one is measured after render
+const labels: { x: number; y: number; size: number; font: string; tracking: number; text: string }[] = [];
 let bad = 0;
 function measure(str: string, fname: string, size: number, tracking = 0) {
   let w = 0;
@@ -356,7 +358,8 @@ page.leads.forEach((c: any, i: number) => {
   const capW = measure(c.caption, 'sans', 14);
   if (capW > LW) { bad++; console.error('CAPTION TOO LONG', capW, JSON.stringify(c.caption)); }
   text(c.caption, x, y + 217, { font: 'sans', size: 14, color: INK });
-  text(c.kicker, x, y + 232, { font: 'sans', size: 8.6, tracking: 1.1, color: RED });
+  text(c.kicker, x, y + 232, { font: 'sans', size: 14, tracking: 0.7, color: RED });
+  labels.push({ x, y: y + 232, size: 15, font: 'sans', tracking: 0.7, text: c.kicker });
   const hl = wrap(c.headline, LW, 'serifbold', 22);
   if (hl.length > 2) { bad++; console.error('LEAD HEADLINE TOO LONG', JSON.stringify(c.headline), hl.length); }
   hl.slice(0, 2).forEach((ln: string, k: number) => text(ln, x, y + 254 + k * 23, { font: 'serifbold', size: 22 }));
@@ -369,60 +372,63 @@ page.leads.forEach((c: any, i: number) => {
 });
 hline(20, 508, W - 40, 2);
 
-// card grid 4 x 3, last two cells = numbers box; text only, three big photos carry the page
-const CW = 234, CH = 62, GAPC = (W - 40 - CW * 4) / 3;
+// 8 labelled secondary cards, 4 x 2. Fewer cards, bigger type: one idea per card.
+const CW = 231, CH = 78, GAPC = (W - 40 - CW * 4) / 3;
 page.cards.forEach((c: any, i: number) => {
   const col = i % 4, row = Math.floor(i / 4);
-  const x = 20 + col * (CW + GAPC), y = 518 + row * (CH + 8);
-  hline(x, y, CW, 0.6);
-  text(c.label, x, y + 14, { font: 'sans', size: 8.2, tracking: 0.8, color: RED });
-  const hl = wrap(c.headline, CW, 'serifbold', 13);
+  const x = 20 + col * (CW + GAPC), y = 518 + row * (CH + 12);
+  hline(x, y, CW, 0.7);
+  text(c.label, x, y + 16, { font: 'sans', size: 12, tracking: 0.6, color: RED });
+  labels.push({ x, y: y + 16, size: 12, font: 'sans', tracking: 0.6, text: c.label });
+  const hl = wrap(c.headline, CW, 'serifbold', 18);
   if (hl.length > 2) { bad++; console.error('CARD HEADLINE TOO LONG', JSON.stringify(c.headline), hl.length); }
-  hl.slice(0, 2).forEach((ln: string, k: number) => text(ln, x, y + 31 + k * 14, { font: 'serifbold', size: 13 }));
-  text(c.source, x, y + 58, { font: 'sans', size: 8, color: MUTED });
+  hl.slice(0, 2).forEach((ln: string, k: number) => text(ln, x, y + 36 + k * 20, { font: 'serifbold', size: 18 }));
+  text(c.source, x, y + 72, { font: 'sans', size: 8.5, color: MUTED });
 });
 
-// numbers box in row 3, cols 2-3
+// numbers band, full width under the cards
 {
-  const x = 20 + 2 * (CW + GAPC), y = 518 + 2 * (CH + 8);
-  const w = CW * 2 + GAPC;
-  rect(x - 6, y - 6, w + 6, CH + 6, TINT);
-  text('THE DAY IN NUMBERS', x, y + 9, { font: 'sans', size: 8, tracking: 1.2, color: RED });
+  const bx = 14, by = 692, bw = W - 28, bh = 54;
+  rect(bx, by, bw, bh, TINT);
+  text('THE DAY IN NUMBERS', bx + 10, by + 13, { font: 'sans', size: 8, tracking: 1.2, color: RED });
+  const cell = (bw - 20) / 4;
   page.numbers.forEach((n: any, i: number) => {
-    const nx = x + i * ((w - 4) / 4);
-    text(n.n, nx, y + 35, { font: 'serifbold', size: 21 });
-    const m = para(n.m, nx, y + 48, (w - 4) / 4 - 8, 10, { size: 9, color: MUTED });
-    if (m > 2) { bad++; console.error('NUMBER CAPTION TOO LONG', JSON.stringify(n.m), m); }
+    const nx = bx + 10 + i * cell;
+    text(n.n, nx, by + 36, { font: 'serifbold', size: 19 });
+    const m = para(n.m, nx, by + 50, cell - 10, 10, { size: 8.8, color: MUTED });
+    if (m > 1) { bad++; console.error('NUMBER CAPTION TOO LONG', JSON.stringify(n.m), m); }
   });
 }
 
-// also on
+// also on: compact text-only tail, not meant to be read at 300px
 {
-  const y0 = 740;
-  hline(20, y0 - 10, W - 40, 2);
-  text(page.alsoTitle, 20, y0 + 2, { font: 'sans', size: 9.4, tracking: 1.1, color: INK });
+  const y0 = 754;
+  hline(20, y0, W - 40, 2);
+  text(page.alsoTitle, 20, y0 + 10, { font: 'sans', size: 9.4, tracking: 1.1, color: INK });
   const colW = (W - 40 - 40) / 3;
   page.also.forEach((a: any, i: number) => {
     const col = i % 3, row = Math.floor(i / 3);
-    const x = 20 + col * (colW + 20), y = y0 + 17 + row * 18;
+    const x = 20 + col * (colW + 20), y = y0 + 27 + row * 16;
     const num = String(a.num).padStart(2, '0');
     text(num, x, y, { font: 'sans', size: 7.8, color: RED });
     text(a.text, x + 16, y, { size: 9.4, color: INK });
     const w = measure(a.text, 'serif', 9.4);
+    const sw = measure(a.source, 'sans', 7.2);
+    if (16 + w + 4 + sw > colW) { bad++; console.error('ALSO TOO LONG', JSON.stringify(a.text), 16 + w + 4 + sw, colW); }
     text(a.source, x + 16 + w + 4, y, { font: 'sans', size: 7.2, color: MUTED });
   });
 }
 
 // map + date check
 {
-  const my = 830;
+  const my = 856;
   hline(20, my - 8, W - 40, 0.8);
   text('WHERE IT HAPPENED', 20, my + 4, { font: 'sans', size: 9.4, tracking: 1.2, color: INK });
-  drawMap(20, my + 12, 340, 132, page.pins);
+  drawMap(20, my + 12, 340, 100, page.pins);
   const lx = 376;
   text('DATE CHECK', lx, my + 4, { font: 'sans', size: 9.4, tracking: 1.2, color: RED });
   page.datecheck.forEach((d: string, i: number) => {
-    para(d, lx, my + 17 + i * 20, W - 24 - lx, 10, { size: 8.4, color: MUTED });
+    para(d, lx, my + 21 + i * 18, W - 24 - lx, 10, { size: 8.4, color: MUTED });
   });
 }
 
@@ -432,6 +438,12 @@ text(page.legend, 20, 997, { font: 'sans', size: 7.6, tracking: 0.4, color: MUTE
 text(page.credits, 20, 1008, { font: 'sans', size: 7.2, color: MUTED });
 
 // ---------- checks ----------
+const stories = page.leads.length + page.cards.length + page.also.length;
+const regionSum = page.regions.reduce((s: number, r: any) => s + r.count, 0);
+if (stories < 24) { bad++; console.error('TOO FEW STORIES', stories); }
+if (page.regions.length !== 10) { bad++; console.error('REGION COUNT', page.regions.length); }
+if (regionSum !== stories) { bad++; console.error('REGION COUNTS DO NOT SUM', regionSum, stories); }
+if (page.cards.length > 8) { bad++; console.error('TOO MANY LABELLED CARDS', page.cards.length); }
 for (const b of boxes) {
   if (b.x < 0 || b.y < 0 || b.x + b.w > W || b.y + b.h > H) {
     bad++;
@@ -445,6 +457,37 @@ for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++
   if (ox > 0.5 && oy > 0.5) { bad++; console.error('OVERLAP', JSON.stringify(a), JSON.stringify(b)); }
 }
 if (process.env.PRINT_REPORT) console.log('textboxes', boxes.length, 'problems', bad);
+
+// ---------- label cap-height measurement (rendered pixels, 300px view) ----------
+// Labels are all-caps, so their ink rows are their cap height. The floor is
+// 6.5px of cap height in page pixels; min(300/1024) scales it to the thumbnail.
+const CAP_FLOOR = 6.5;
+const inkRows = (img: Uint8Array, x0: number, x1: number, y0: number, y1: number) => {
+  let top = -1, bot = -1;
+  for (let y = Math.max(0, y0); y <= Math.min(H - 1, y1); y++) {
+    for (let x = Math.max(0, x0); x <= Math.min(W - 1, x1); x++) {
+      const o = (y * W + x) * 3;
+      if (Math.abs(img[o] - PAPER[0]) + Math.abs(img[o + 1] - PAPER[1]) + Math.abs(img[o + 2] - PAPER[2]) > 24) {
+        if (top < 0) top = y;
+        bot = y;
+        break;
+      }
+    }
+  }
+  return bot < 0 ? 0 : bot - top + 1;
+};
+let minCap = Infinity;
+const caps: { text: string; cap: number }[] = [];
+for (const l of labels) {
+  const w = measure(l.text, l.font, l.size, l.tracking);
+  const cap = inkRows(px, Math.floor(l.x), Math.ceil(l.x + w + l.size * 0.1), Math.ceil(l.y - l.size * 0.74), Math.ceil(l.y));
+  caps.push({ text: l.text, cap });
+  if (cap < minCap) minCap = cap;
+  if (cap < CAP_FLOOR) { bad++; console.error('LABEL CAP TOO SMALL', cap, JSON.stringify(l.text)); }
+}
+if (!isFinite(minCap)) { bad++; console.error('NO LABELS MEASURED'); }
+console.log('label cap check:', minCap >= CAP_FLOOR ? 'PASS' : 'FAIL', '- min', minCap, 'px @1024, floor', CAP_FLOOR + 'px (the 300px review scale)');
+for (const c of caps) console.log('  cap', String(c.cap).padStart(2), 'px @1024  ', JSON.stringify(c.text));
 
 // ---------- png ----------
 function crc32(b: Uint8Array) {
@@ -463,26 +506,50 @@ function chunk(type: string, data: Uint8Array) {
   const crc = Buffer.alloc(4); crc.writeUInt32BE(crc32(body));
   return Buffer.concat([len, body, crc]);
 }
-function save(file: string) {
-  const raw = Buffer.alloc(H * (1 + W * 3));
-  for (let y = 0; y < H; y++) {
-    raw[y * (1 + W * 3)] = 0;
-    Buffer.from(px.buffer, y * W * 3, W * 3).copy(raw, y * (1 + W * 3) + 1);
+function encode(w: number, h: number, data: Uint8Array) {
+  const raw = Buffer.alloc(h * (1 + w * 3));
+  for (let y = 0; y < h; y++) {
+    raw[y * (1 + w * 3)] = 0;
+    Buffer.from(data.buffer, y * w * 3, w * 3).copy(raw, y * (1 + w * 3) + 1);
   }
   const ihdr = Buffer.alloc(13);
-  ihdr.writeUInt32BE(W, 0); ihdr.writeUInt32BE(H, 4);
+  ihdr.writeUInt32BE(w, 0); ihdr.writeUInt32BE(h, 4);
   ihdr[8] = 8; ihdr[9] = 2; ihdr[10] = 0; ihdr[11] = 0; ihdr[12] = 0;
-  const png = Buffer.concat([
+  return Buffer.concat([
     Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
     chunk('IHDR', ihdr),
     chunk('IDAT', deflateSync(raw, { level: 9 })),
     chunk('IEND', new Uint8Array(0)),
   ]);
+}
+function savePng(file: string, w: number, h: number, data: Uint8Array) {
+  const png = encode(w, h, data);
   mkdirSync(OUT, { recursive: true });
   writeFileSync(file, png);
-  console.log('wrote', file, png.length, 'bytes, boxes', boxes.length, 'problems', bad);
+  return png.length;
 }
-save(join(OUT, 'entry.png'));
+function downscale(sw: number, sh: number) {
+  const out = new Uint8Array(sw * sh * 3);
+  const sx = W / sw, sy = H / sh;
+  for (let y = 0; y < sh; y++) {
+    const y0 = Math.floor(y * sy), y1 = Math.min(H, Math.ceil((y + 1) * sy));
+    for (let x = 0; x < sw; x++) {
+      const x0 = Math.floor(x * sx), x1 = Math.min(W, Math.ceil((x + 1) * sx));
+      let r = 0, g = 0, b = 0, n = 0;
+      for (let j = y0; j < y1; j++) for (let i = x0; i < x1; i++) {
+        const o = (j * W + i) * 3;
+        r += px[o]; g += px[o + 1]; b += px[o + 2]; n++;
+      }
+      const o = (y * sw + x) * 3;
+      out[o] = Math.round(r / n); out[o + 1] = Math.round(g / n); out[o + 2] = Math.round(b / n);
+    }
+  }
+  return out;
+}
+const entryBytes = savePng(join(OUT, 'entry.png'), W, H, px);
+const small = downscale(300, 300);
+const smallBytes = savePng(join(OUT, '_300.png'), 300, 300, small);
+console.log('wrote entry.png', entryBytes, 'bytes; _300.png', smallBytes, 'bytes; boxes', boxes.length, 'problems', bad);
 if (bad) process.exitCode = 1;
 
 

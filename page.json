@@ -31,7 +31,7 @@
    "num": 1,
    "photo": "gaza.png",
    "caption": "Ruins of Al-Shifa hospital in Gaza City",
-   "kicker": "MIDDLE EAST · AID",
+   "kicker": "GAZA: CLINIC STRIKE",
    "headline": "Strike kills two MSF guards at a Gaza clinic",
    "standfirst": "Israel says the men were Hamas fighters. The aid group says they were its staff, and calls the killing unlawful.",
    "why": "Aid groups say narrowing safe zones leave clinics and the guards who protect them exposed."
@@ -40,7 +40,7 @@
    "num": 2,
    "photo": "kyiv-power.png",
    "caption": "A Kyiv power station burns after a missile strike",
-   "kicker": "E. EUROPE · ENERGY WAR",
+   "kicker": "KYIV: GRID STRIKE",
    "headline": "Russia and Ukraine hit power sites; at least 10 die",
    "standfirst": "Overnight drone and missile strikes cut power and water in several regions on both sides of the border.",
    "why": "Winter strikes on the grid turn each attack into a test of civilian endurance."
@@ -49,7 +49,7 @@
    "num": 3,
    "photo": "taipei-voters.png",
    "caption": "Voters queue at a Taipei polling station, 2014",
-   "kicker": "EAST ASIA · ELECTIONS",
+   "kicker": "TAIPEI: DPP SWING",
    "headline": "Taiwan's DPP gains councils but loses Taipei",
    "standfirst": "The ruling party took 9 of 22 local governments, up from 5. The KMT took 12, and held the capital.",
    "why": "Local votes are read as a weather vane for the 2028 presidential race."
@@ -58,73 +58,63 @@
  "cards": [
   {
    "num": 4,
-   "label": "EUROPE · CYBER",
+   "label": "LONDON: BENEFITS HACK",
    "headline": "Britain confirms attack behind benefits outage",
    "source": "BBC"
   },
   {
    "num": 5,
-   "label": "EUROPE · PROTEST",
-   "headline": "Tirana clashes injure 35 on independence day",
-   "source": "AFP · Al Jazeera"
-  },
-  {
-   "num": 6,
-   "label": "MIDDLE EAST · CONFLICT",
+   "label": "RIYADH: MISSILE DOWNED",
    "headline": "Saudi Arabia downs a missile aimed at Riyadh",
    "source": "The Hindu"
   },
   {
-   "num": 7,
-   "label": "AFRICA · SHIPPING",
-   "headline": "Somali pirates seize a UAE-owned ship off Yemen",
+   "num": 6,
+   "label": "ADEN: SHIP SEIZED",
+   "headline": "Pirates seize UAE-owned ship off Yemen",
    "source": "AFP · Arab News"
   },
   {
-   "num": 8,
-   "label": "S. ASIA · DISASTER",
+   "num": 7,
+   "label": "KABUL: DEPOT BLAST",
    "headline": "Afghanistan depot blast kills 10 students",
    "source": "BBC"
   },
   {
-   "num": 9,
-   "label": "SE ASIA · CONFLICT",
+   "num": 8,
+   "label": "SHAN: WEDDING STRIKE",
    "headline": "Air strike on a wedding venue kills at least 21",
    "source": "BBC Burmese"
   },
   {
-   "num": 10,
-   "label": "EAST ASIA · SOCIETY",
-   "headline": "Japan's births rise for the first time in 11 years",
-   "source": "Jiji Press"
-  },
-  {
-   "num": 11,
-   "label": "OCEANIA · ELECTION",
+   "num": 9,
+   "label": "MELBOURNE: VICTORIA SWING",
    "headline": "Victoria swings to the Coalition; Wilson to lead",
    "source": "ABC News"
   },
   {
-   "num": 12,
-   "label": "N. AMERICA · COURTS",
+   "num": 10,
+   "label": "WASHINGTON: ICE SUBPOENAS",
    "headline": "ACLU sues to block subpoenas on ICE critics",
    "source": "Al Jazeera"
   },
   {
-   "num": 13,
-   "label": "LATIN AMERICA · COURT",
+   "num": 11,
+   "label": "HAMBURG: ARGENTINA BID",
    "headline": "Law of the sea court rejects Argentina bid",
    "source": "Buenos Aires Times"
   }
  ],
- "alsoTitle": "ALSO ON SATURDAY 28 NOVEMBER: 11 MORE STORIES, BY REGION",
+ "alsoTitle": "ALSO ON SATURDAY 28 NOVEMBER: 13 MORE STORIES, BY REGION",
  "also": [
-  { "num": 14, "text": "1,000 migrants reach Crete and Gavdos", "source": "AL JAZEERA" },
-  { "num": 15, "text": "Zelensky sanctions 148 drone makers", "source": "BABEL" },
-  { "num": 16, "text": "Iran warns Iraq against US 'instrument'", "source": "AL JAZEERA" },
-  { "num": 17, "text": "Algeria reports 34.5% election turnout", "source": "APS" },
-  { "num": 18, "text": "Sudan's Burhan accuses four neighbours", "source": "SUDAN TIMES" },
-  { "num": 19, "text": "India court orders food warning labels", "source": "LIVELAW" },
+  { "num": 12, "text": "Tirana clashes injure 35 on independence day", "source": "AFP" },
+  { "num": 13, "text": "1,000 migrants reach Crete and Gavdos", "source": "AL JAZEERA" },
+  { "num": 14, "text": "Zelensky sanctions 148 drone makers", "source": "BABEL" },
+  { "num": 15, "text": "Iran warns Iraq against US 'instrument'", "source": "AL JAZEERA" },
+  { "num": 16, "text": "Algeria reports 34.5% election turnout", "source": "APS" },
+  { "num": 17, "text": "Sudan's Burhan accuses four neighbours", "source": "SUDAN TIMES" },
+  { "num": 18, "text": "India court orders food warning labels", "source": "LIVELAW" },
+  { "num": 19, "text": "Japan's births rise for the first time in 11 years", "source": "JIJI PRESS" },
   { "num": 20, "text": "Taiwan tracks 33 PLA aircraft", "source": "MND" },
   { "num": 21, "text": "Sarawak's GPS wins 29 seats unopposed", "source": "BERNAMA" },
   { "num": 22, "text": "PNG defers 2027 budget to 1 December", "source": "PMNEC" },
@@ -148,15 +138,13 @@
   { "lon": 31.0, "lat": 48.5, "n": 2 },
   { "lon": 121.0, "lat": 23.7, "n": 3 },
   { "lon": -0.1, "lat": 51.5, "n": 4 },
-  { "lon": 19.8, "lat": 41.3, "n": 5 },
-  { "lon": 46.7, "lat": 24.7, "n": 6 },
-  { "lon": 48.2, "lat": 14.0, "n": 7 },
-  { "lon": 71.1, "lat": 34.9, "n": 8 },
-  { "lon": 97.0, "lat": 21.0, "n": 9 },
-  { "lon": 139.7, "lat": 35.7, "n": 10 },
-  { "lon": 145.0, "lat": -37.8, "n": 11 },
-  { "lon": -77.0, "lat": 38.9, "n": 12 },
-  { "lon": -58.4, "lat": -34.6, "n": 13 }
+  { "lon": 46.7, "lat": 24.7, "n": 5 },
+  { "lon": 48.2, "lat": 14.0, "n": 6 },
+  { "lon": 71.1, "lat": 34.9, "n": 7 },
+  { "lon": 97.0, "lat": 21.0, "n": 8 },
+  { "lon": 145.0, "lat": -37.8, "n": 9 },
+  { "lon": -77.0, "lat": 38.9, "n": 10 },
+  { "lon": -58.4, "lat": -34.6, "n": 11 }
  ],
  "legend": "SOURCED, EVERY LINE: OFFICIAL state body · REPORTED news agency · ON RECORD named speaker · CLAIM one side's account",
  "credits": "Photos: Wikimedia Commons, CC BY 2.0/3.0/4.0, CC BY-SA 2.0/3.0/4.0 or public domain; each file, author and licence in research/photo-credits.json"
