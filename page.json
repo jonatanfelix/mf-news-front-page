@@ -47,8 +47,8 @@
   },
   {
    "num": 3,
-   "photo": "taipei-voters.png",
-   "caption": "Voters queue at a Taipei polling station, 2014",
+   "scene": "taipei-poll",
+   "caption": "Illustration: polling day in Taipei",
    "kicker": "TAIPEI: DPP SWING",
    "headline": "Taiwan's DPP gains councils but loses Taipei",
    "standfirst": "The ruling party took 9 of 22 local governments, up from 5. The KMT took 12, and held the capital.",
@@ -60,49 +60,57 @@
    "num": 4,
    "label": "LONDON: BENEFITS HACK",
    "headline": "Britain confirms attack behind benefits outage",
-   "source": "BBC"
+   "source": "BBC",
+   "confidence": "OFFICIAL"
   },
   {
    "num": 5,
    "label": "RIYADH: MISSILE DOWNED",
    "headline": "Saudi Arabia downs a missile aimed at Riyadh",
-   "source": "The Hindu"
+   "source": "The Hindu",
+   "confidence": "CLAIM"
   },
   {
    "num": 6,
    "label": "ADEN: SHIP SEIZED",
    "headline": "Pirates seize UAE-owned ship off Yemen",
-   "source": "AFP · Arab News"
+   "source": "AFP · Arab News",
+   "confidence": "CONFIRMED"
   },
   {
    "num": 7,
    "label": "KABUL: DEPOT BLAST",
    "headline": "Afghanistan depot blast kills 10 students",
-   "source": "BBC"
+   "source": "BBC",
+   "confidence": "CONFIRMED"
   },
   {
    "num": 8,
    "label": "SHAN: WEDDING STRIKE",
    "headline": "Air strike on a wedding venue kills at least 21",
-   "source": "BBC Burmese"
+   "source": "BBC Burmese",
+   "confidence": "CONFIRMED"
   },
   {
    "num": 9,
    "label": "MELBOURNE: VICTORIA SWING",
    "headline": "Victoria swings to the Coalition; Wilson to lead",
-   "source": "ABC News"
+   "source": "ABC News",
+   "confidence": "CONFIRMED"
   },
   {
    "num": 10,
    "label": "WASHINGTON: ICE SUBPOENAS",
    "headline": "ACLU sues to block subpoenas on ICE critics",
-   "source": "Al Jazeera"
+   "source": "Al Jazeera",
+   "confidence": "CONFIRMED"
   },
   {
    "num": 11,
    "label": "HAMBURG: ARGENTINA BID",
    "headline": "Law of the sea court rejects Argentina bid",
-   "source": "Buenos Aires Times"
+   "source": "Buenos Aires Times",
+   "confidence": "CONFIRMED"
   }
  ],
  "alsoTitle": "ALSO ON SATURDAY 28 NOVEMBER: 13 MORE STORIES, BY REGION",
@@ -146,6 +154,6 @@
   { "lon": -77.0, "lat": 38.9, "n": 10 },
   { "lon": -58.4, "lat": -34.6, "n": 11 }
  ],
- "legend": "SOURCED, EVERY LINE: OFFICIAL state body · REPORTED news agency · ON RECORD named speaker · CLAIM one side's account",
- "credits": "Photos: Wikimedia Commons, CC BY 2.0/3.0/4.0, CC BY-SA 2.0/3.0/4.0 or public domain; each file, author and licence in research/photo-credits.json"
+ "legend": "SOURCED, EVERY LINE: CONFIRMED two or more reports · OFFICIAL state body · CLAIM one side's account",
+ "credits": "Photos: Wikimedia Commons, CC BY 2.0/3.0/4.0 or public domain; Taipei panel drawn for this page; licences in research/photo-credits.json"
 }

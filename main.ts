@@ -36,6 +36,9 @@ function rect(x: number, y: number, w: number, h: number, c: RGB, a = 1) {
 }
 function hline(x: number, y: number, w: number, t = 1, c = RULE) { rect(x, y, w, t, c); }
 function vline(x: number, y: number, h: number, t = 1, c = RULE) { rect(x, y, t, h, c); }
+// map art is the one thing drawn in a bounded panel; clip it so no island
+// (Antarctica reaches lat -90) leaks into the footer.
+let clip: { x0: number; y0: number; x1: number; y1: number } | null = null;
 function polygon(pts: number[][], c: RGB) {
   let minY = Infinity, maxY = -Infinity;
   for (const p of pts) { minY = Math.min(minY, p[1]); maxY = Math.max(maxY, p[1]); }
@@ -46,10 +49,12 @@ function polygon(pts: number[][], c: RGB) {
       if ((a[1] <= yc && b[1] > yc) || (b[1] <= yc && a[1] > yc))
         xs.push(a[0] + ((yc - a[1]) / (b[1] - a[1])) * (b[0] - a[0]));
     }
+    if (y < 0 || y >= H || (clip && (y < clip.y0 || y >= clip.y1))) continue;
     xs.sort((p, q) => p - q);
     for (let k = 0; k + 1 < xs.length; k += 2) {
-      const x0 = Math.round(xs[k]), x1 = Math.round(xs[k + 1]);
-      for (let i = Math.max(0, x0); i < Math.min(W, x1); i++) blend(y * W + i, c, 1);
+      const x0 = Math.max(clip ? clip.x0 : 0, Math.round(xs[k]));
+      const x1 = Math.min(clip ? clip.x1 : W, Math.round(xs[k + 1]));
+      for (let i = x0; i < x1; i++) blend(y * W + i, c, 1);
     }
   }
 }
@@ -136,6 +141,8 @@ function faceOf(name: string, size: number): Face {
 // ---------- text ----------
 type TextOpts = { font?: 'serif' | 'bold'; size: number; color?: RGB; tracking?: number; align?: 'left' | 'center' | 'right'; maxW?: number };
 const boxes: { x: number; y: number; w: number; h: number; t: string }[] = [];
+// headline line boxes, exported for the 4x OCR read-back
+const headlineRecs: { text: string; lines: { x: number; y: number; w: number; h: number }[] }[] = [];
 // labels are the only small type we promise is readable; every one is measured after render
 const labels: { x: number; baseline: number; size: number; font: string; tracking: number; text: string }[] = [];
 let bad = 0;
@@ -167,10 +174,17 @@ function text(str: string, x: number, baseline: number, o: TextOpts) {
   const { out, width } = layout(str, o.font || 'serif', o.size, o.tracking || 0);
   const base = Math.round(baseline);
   const left = Math.round(x) - (o.align === 'center' ? Math.round(width / 2) : o.align === 'right' ? width : 0);
-  for (const p of out) if (p.g.w) blitGlyph(p.g, left + p.dx, base, o.color || INK);
+  let ix0 = Infinity, iy0 = Infinity, ix1 = -Infinity, iy1 = -Infinity;
+  for (const p of out) if (p.g.w) {
+    const gx = left + p.dx + p.g.bx, gy = base + p.g.by;
+    blitGlyph(p.g, left + p.dx, base, o.color || INK);
+    ix0 = Math.min(ix0, gx); iy0 = Math.min(iy0, gy);
+    ix1 = Math.max(ix1, gx + p.g.w); iy1 = Math.max(iy1, gy + p.g.h);
+  }
   boxes.push({ x: left, y: base - f.asc, w: width, h: f.asc + f.desc, t: str.slice(0, 40) });
   if (o.maxW !== undefined && width > o.maxW) { bad++; console.error('TEXT OVERFLOW', width, '>', o.maxW, JSON.stringify(str)); }
-  return width;
+  // tight ink rect, used by the OCR crop export; empty strings fall back to the advance box
+  return ix1 > ix0 ? { x: ix0, y: iy0, w: ix1 - ix0, h: iy1 - iy0 } : { x: left, y: base - f.asc, w: 0, h: 0 };
 }
 function blitGlyph(g: Glyph, x: number, baseline: number, c: RGB) {
   for (let j = 0; j < g.h; j++) {
@@ -205,18 +219,83 @@ function para(str: string, x: number, baseline: number, maxW: number, lh: number
 
 // ---------- world map ----------
 const world: number[][][] = JSON.parse(readFileSync(join(ROOT, 'assets', 'world.json'), 'utf8'));
-function drawMap(x: number, y: number, w: number, h: number, pins: { lon: number; lat: number; n: number }[]) {
+// inset by the pin radius so every 9px pin stays inside the frame
+function drawMap(x: number, y: number, w: number, h: number, pins: { lon: number; lat: number; n: number }[], inset = 7) {
   const latSpan = 100, lonSpan = 360;
-  const proj = (lon: number, lat: number): number[] => [x + ((lon + 180) / lonSpan) * w, y + ((60 - lat) / latSpan) * h];
+  const iw = w - inset * 2, ih = h - inset * 2;
+  const proj = (lon: number, lat: number): number[] => [x + inset + ((lon + 180) / lonSpan) * iw, y + inset + ((60 - lat) / latSpan) * ih];
+  clip = { x0: Math.round(x), y0: Math.round(y), x1: Math.round(x + w), y1: Math.round(y + h) };
   for (const poly of world) {
     const pts = poly.map(p => proj(p[0], p[1]));
     polygon(pts, [150, 140, 120]);
   }
+  clip = null;
+  hline(x, y, w, 1);
+  hline(x, y + h - 1, w, 1);
+  vline(x, y, h, 1);
+  vline(x + w - 1, y, h, 1);
+  const pinBoxes: any[] = [];
   for (const p of pins) {
     const [cx, cy] = proj(p.lon, p.lat);
     rect(cx - 4.5, cy - 4.5, 9, 9, PAPER);
     rect(cx - 4, cy - 4, 8, 8, RED);
     text(String(p.n), cx, cy + 3, { font: 'bold', size: 8, color: PAPER, align: 'center' });
+    pinBoxes.push({ nx: Math.round(cx - 4), ny: Math.round(cy - 4), nw: 8, nh: 8 });
+  }
+  return pinBoxes;
+}
+
+// ---------- drawn art for the secondary Taipei story ----------
+// A 2014 file photo cannot support "that day"; this flat triptych can.
+function disc(cx: number, cy: number, r: number, c: RGB) {
+  for (let j = -r; j <= r; j++) {
+    const dx = Math.floor(Math.sqrt(r * r - j * j));
+    rect(cx - dx, cy + j, dx * 2 + 1, 1, c);
+  }
+}
+function drawPollScene(x: number, y: number, w: number, h: number) {
+  rect(x, y, w, h, TINT);
+  const gap = 5, pw = (w - gap * 2) / 3;
+  for (let p = 0; p < 3; p++) {
+    const px0 = x + p * (pw + gap);
+    rect(px0, y, pw, h, PAPER);
+    hline(px0, y, pw, 1);
+    hline(px0, y + h - 1, pw, 1);
+    vline(px0, y, h, 1);
+    vline(px0 + pw - 1, y, h, 1);
+  }
+  // panel 1: a queue of voters, all silhouette
+  {
+    const px0 = x, fy = y + h - 30;
+    for (let k = 0; k < 3; k++) {
+      const cx = px0 + 22 + k * 30;
+      disc(cx, fy - 34, 7, INK);
+      polygon([[cx - 9, fy], [cx - 7, fy - 24], [cx + 7, fy - 24], [cx + 9, fy], [cx - 9, fy]], INK);
+    }
+    hline(px0 + 1, fy, pw - 2, 2);
+  }
+  // panel 2: a red ballot box with a slip going in
+  {
+    const bx = x + pw + gap + 18, by = y + 52, bw = pw - 36, bh = 58;
+    rect(bx, by, bw, bh, RED);
+    rect(bx + 6, by - 26, bw - 12, 28, PAPER);
+    hline(bx + 6, by - 26, bw - 12, 1);
+    hline(bx + 6, by - 2, bw - 12, 1);
+    vline(bx + 6, by - 26, 28, 1);
+    vline(bx + bw - 7, by - 26, 28, 1);
+    rect(bx + 10, by + 8, bw - 20, 3, PAPER);
+    rect(bx + 10, by + 18, bw - 34, 2, PAPER);
+    rect(bx + 10, by + 24, bw - 44, 2, PAPER);
+  }
+  // panel 3: tally grid, eleven counts
+  {
+    const px0 = x + (pw + gap) * 2 + 16, gy = y + 44;
+    const tally = 11;
+    for (let i = 0; i < 20; i++) {
+      const cx = px0 + (i % 5) * 16, cy = gy + Math.floor(i / 5) * 16;
+      rect(cx, cy, 10, 10, i < tally ? RED : MUTED);
+    }
+    text(String(tally), px0, y + h - 16, { font: 'bold', size: 14, color: INK, maxW: pw - 32 });
   }
 }
 
@@ -265,14 +344,19 @@ hline(20, 148, W - 40, 2);
 const LW = 316, GAPL = 18, LH = 200;
 page.leads.forEach((c: any, i: number) => {
   const x = 20 + i * (LW + GAPL), y = 156;
-  drawPhoto(c.photo, x, y, LW, LH);
+  if (c.scene) drawPollScene(x, y, LW, LH);
+  else drawPhoto(c.photo, x, y, LW, LH);
   hline(x, y + LH, LW, 0.8);
   text(c.caption, x, y + 217, { font: 'serif', size: 14, color: INK, maxW: LW });
   text(c.kicker, x, y + 232, { font: 'bold', size: 14, color: RED, maxW: LW });
   labels.push({ x, baseline: y + 232, size: 14, font: 'bold', tracking: 0, text: c.kicker });
   const hl = wrap(c.headline, LW, 'bold', 22);
   if (hl.length > 2) { bad++; console.error('LEAD HEADLINE TOO LONG', JSON.stringify(c.headline), hl.length); }
-  hl.slice(0, 2).forEach((ln: string, k: number) => text(ln, x, y + 254 + k * 23, { font: 'bold', size: 22, maxW: LW }));
+  const rec = { text: c.headline, lines: [] as { x: number; y: number; w: number; h: number }[] };
+  hl.slice(0, 2).forEach((ln: string, k: number) => {
+    rec.lines.push(text(ln, x, y + 254 + k * 23, { font: 'bold', size: 22, maxW: LW }));
+  });
+  headlineRecs.push(rec);
   const sf = para(c.standfirst, x, y + 296, LW, 11, { size: 10, color: MUTED });
   if (sf > 2) { bad++; console.error('LEAD STANDFIRST TOO LONG', JSON.stringify(c.headline), sf); }
   hline(x, y + 318, LW, 0.6);
@@ -292,8 +376,18 @@ page.cards.forEach((c: any, i: number) => {
   labels.push({ x, baseline: y + 16, size: 12, font: 'bold', tracking: 0, text: c.label });
   const hl = wrap(c.headline, CW, 'bold', 17);
   if (hl.length > 2) { bad++; console.error('CARD HEADLINE TOO LONG', JSON.stringify(c.headline), hl.length); }
-  hl.slice(0, 2).forEach((ln: string, k: number) => text(ln, x, y + 36 + k * 20, { font: 'bold', size: 17, maxW: CW }));
+  const rec = { text: c.headline, lines: [] as { x: number; y: number; w: number; h: number }[] };
+  hl.slice(0, 2).forEach((ln: string, k: number) => {
+    rec.lines.push(text(ln, x, y + 36 + k * 20, { font: 'bold', size: 17, maxW: CW }));
+  });
+  headlineRecs.push(rec);
   text(c.source, x, y + 72, { font: 'serif', size: 9, color: MUTED, maxW: CW });
+  const tag = c.confidence || 'CONFIRMED';
+  const tw = measure(tag, 'bold', 10, 0.5);
+  const sw = measure(c.source, 'serif', 9);
+  if (sw + 6 + tw > CW) { bad++; console.error('CARD SOURCE+TAG TOO WIDE', JSON.stringify(c.headline), sw + 6 + tw, CW); }
+  text(tag, x + CW, y + 72, { font: 'bold', size: 10, tracking: 0.5, color: RED, align: 'right', maxW: tw + 1 });
+  labels.push({ x: x + CW - tw, baseline: y + 72, size: 10, font: 'bold', tracking: 0.5, text: tag });
 });
 
 // numbers band, full width under the cards
@@ -310,52 +404,109 @@ page.cards.forEach((c: any, i: number) => {
   });
 }
 
+// ---------- bottom band ----------
+// One bounded rect per element. The old page let the ALSO rows, the map and the
+// date check share the same y range, so the eye saw a collision the text-box
+// checker could not: images and rules were never boxes. Rects are checked now.
+type BRect = { name: string; x: number; y: number; w: number; h: number };
+const bandRects: BRect[] = [];
+function bandRect(name: string, x: number, y: number, w: number, h: number) {
+  const r = { name, x, y, w, h };
+  bandRects.push(r);
+  return r;
+}
+const GUT = 8;
+const alsoR = bandRect('ALSO strip', 20, 754, W - 40, 90);
+const mapHeadR = bandRect('map heading', 20, 852, 340, 14);
+const mapR = bandRect('map panel', 20, 874, 340, 96);
+const dateR = bandRect('date-check column', 376, 852, W - 20 - 376, 118);
+const legendR = bandRect('legend', 20, 978, W - 40, 14);
+const creditR = bandRect('credits', 20, 1000, W - 40, 14);
+
 // also on: compact text-only tail, not meant to be read at 300px
 {
-  const y0 = 754;
-  hline(20, y0, W - 40, 2);
-  text(page.alsoTitle, 20, y0 + 10, { font: 'bold', size: 10, tracking: 1, color: INK, maxW: W - 40 });
-  const colW = (W - 40 - 40) / 3;
+  const y0 = alsoR.y;
+  hline(alsoR.x, y0, alsoR.w, 2);
+  text(page.alsoTitle, alsoR.x, y0 + 12, { font: 'bold', size: 10, tracking: 1, color: INK, maxW: alsoR.w });
+  const colW = (alsoR.w - 40) / 3;
   page.also.forEach((a: any, i: number) => {
     const col = i % 3, row = Math.floor(i / 3);
-    const x = 20 + col * (colW + 20), y = y0 + 27 + row * 16;
+    const x = alsoR.x + col * (colW + 20), y = y0 + 30 + row * 14;
     const num = String(a.num).padStart(2, '0');
     text(num, x, y, { font: 'bold', size: 8, color: RED });
     const w = measure(a.text, 'serif', 9);
     const sw = measure(a.source, 'bold', 8);
-    text(a.text, x + 16, y, { size: 9, color: INK, maxW: colW - 16 });
+    headlineRecs.push({ text: a.text, lines: [text(a.text, x + 16, y, { size: 9, color: INK, maxW: colW - 16 })] });
     if (16 + w + 6 + sw > colW) { bad++; console.error('ALSO TOO LONG', JSON.stringify(a.text), 16 + w + 6 + sw, colW); }
     text(a.source, x + 16 + w + 6, y, { font: 'bold', size: 8, color: MUTED, maxW: colW - 16 - w - 6 });
   });
 }
 
-// map + date check
+// map + date check, side by side, each inside its own rect
+let pinBoxes: { nx: number; ny: number; nw: number; nh: number }[] = [];
 {
-  const my = 856;
-  hline(20, my - 8, W - 40, 0.8);
-  text('WHERE IT HAPPENED', 20, my + 4, { font: 'bold', size: 10, tracking: 1, color: INK, maxW: 340 });
-  drawMap(20, my + 12, 340, 100, page.pins);
-  const lx = 376;
-  text('DATE CHECK', lx, my + 4, { font: 'bold', size: 10, tracking: 1, color: RED, maxW: W - 24 - lx });
-  let dy = my + 21;
+  text('WHERE IT HAPPENED', mapHeadR.x, mapHeadR.y + 11, { font: 'bold', size: 10, tracking: 1, color: INK, maxW: mapHeadR.w });
+  pinBoxes = drawMap(mapR.x, mapR.y, mapR.w, mapR.h, page.pins);
+  const lx = dateR.x;
+  text('DATE CHECK', lx, dateR.y + 11, { font: 'bold', size: 10, tracking: 1, color: RED, maxW: dateR.w });
+  let dy = dateR.y + 26;
   page.datecheck.forEach((d: string) => {
-    const n = para(d, lx, dy, W - 24 - lx, 12, { size: 10, color: MUTED });
-    dy += n * 12 + 4;
+    const n = para(d, lx, dy, dateR.w, 11, { size: 10, color: MUTED });
+    dy += n * 11 + 4;
   });
+  if (dy - 4 > dateR.y + dateR.h) { bad++; console.error('DATE CHECK OVERFLOWS', dy - 4, dateR.y + dateR.h); }
 }
 
-// footer
-hline(20, 985, W - 40, 2);
-text(page.legend, 20, 997, { font: 'serif', size: 9, color: MUTED, maxW: W - 40 });
-text(page.credits, 20, 1010, { font: 'serif', size: 9, color: MUTED, maxW: W - 40 });
+// footer: legend and credits get their own rects, 8px clear of the map band
+hline(legendR.x, legendR.y, legendR.w, 2);
+text(page.legend, legendR.x, legendR.y + 12, { font: 'serif', size: 9, color: MUTED, maxW: legendR.w });
+text(page.credits, creditR.x, creditR.y + 10, { font: 'serif', size: 9, color: MUTED, maxW: creditR.w });
+
+// every text box from the bottom band must sit fully inside exactly one rect
+for (const b of boxes) {
+  if (b.y < 754) continue;
+  const owners = bandRects.filter(r => b.x >= r.x - 0.5 && b.y >= r.y - 0.5 && b.x + b.w <= r.x + r.w + 0.5 && b.y + b.h <= r.y + r.h + 0.5);
+  if (owners.length !== 1) {
+    bad++;
+    console.error('TEXT NOT IN ONE BOTTOM RECT', JSON.stringify(b), owners.map(o => o.name));
+  }
+}
+for (const p of pinBoxes) {
+  if (p.nx < mapR.x || p.ny < mapR.y || p.nx + p.nw > mapR.x + mapR.w || p.ny + p.nh > mapR.y + mapR.h) {
+    bad++;
+    console.error('PIN OUTSIDE MAP', JSON.stringify(p), JSON.stringify(mapR));
+  }
+}
+let bandIssues = 0;
+for (let i = 0; i < bandRects.length; i++) for (let j = i + 1; j < bandRects.length; j++) {
+  const a = bandRects[i], b = bandRects[j];
+  const ox = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
+  const oy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+  if (ox > 0 && oy > 0) {
+    bad++; bandIssues++;
+    console.error('BOTTOM RECT OVERLAP', JSON.stringify(a), JSON.stringify(b));
+    continue;
+  }
+  let gap: number | null = null;
+  if (ox > 0) gap = Math.max(a.y, b.y) - Math.min(a.y + a.h, b.y + b.h);
+  else if (oy > 0) gap = Math.max(a.x, b.x) - Math.min(a.x + a.w, b.x + b.w);
+  if (gap !== null && gap < GUT) { bad++; bandIssues++; console.error('BOTTOM GUTTER < 8', gap, a.name, b.name); }
+}
+console.log(`bottom band: ${bandRects.length} rects, pairwise disjoint with >=${GUT}px gutters: ${bandIssues ? 'FAIL' : 'PASS'}`);
+console.log('bottom band rects:');
+for (const r of bandRects) console.log(`  ${r.name.padEnd(18)} x=${r.x} y=${r.y} w=${r.w} h=${r.h} right=${r.x + r.w} bottom=${r.y + r.h}`);
 
 // ---------- checks ----------
 const stories = page.leads.length + page.cards.length + page.also.length;
+if (headlineRecs.length !== stories) { bad++; console.error('HEADLINE RECORD COUNT', headlineRecs.length, stories); }
 const regionSum = page.regions.reduce((s: number, r: any) => s + r.count, 0);
 if (stories < 24) { bad++; console.error('TOO FEW STORIES', stories); }
 if (page.regions.length !== 10) { bad++; console.error('REGION COUNT', page.regions.length); }
 if (regionSum !== stories) { bad++; console.error('REGION COUNTS DO NOT SUM', regionSum, stories); }
 if (page.cards.length > 8) { bad++; console.error('TOO MANY LABELLED CARDS', page.cards.length); }
+const TAGS = ['CONFIRMED', 'OFFICIAL', 'CLAIM'];
+for (const c of page.cards) if (!TAGS.includes(c.confidence)) { bad++; console.error('BAD CONFIDENCE TAG', JSON.stringify(c.headline), c.confidence); }
+for (const t of TAGS) if (!page.legend.includes(t)) { bad++; console.error('LEGEND MISSING TAG', t); }
 for (const b of boxes) {
   if (b.x < 0 || b.y < 0 || b.x + b.w > W || b.y + b.h > H) {
     bad++;
@@ -461,6 +612,7 @@ function downscale(sw: number, sh: number) {
   return out;
 }
 const entryBytes = savePng(join(OUT, 'entry.png'), W, H, px);
+writeFileSync(join(OUT, 'headlines.json'), JSON.stringify(headlineRecs, null, 1));
 const small = downscale(300, 300);
 const smallBytes = savePng(join(OUT, '_300.png'), 300, 300, small);
 console.log('wrote entry.png', entryBytes, 'bytes; _300.png', smallBytes, 'bytes; boxes', boxes.length, 'problems', bad);
